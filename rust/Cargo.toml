@@ -1,0 +1,13 @@
+[package]
+name = "qwen_dba_fingerprint"
+version = "0.1.0"
+edition = "2021"
+description = "Rust port of qwen_dba.profiler.fingerprint: SQL query normalization, hashing and table extraction"
+publish = false
+
+[dependencies]
+regex = "1"
+sha2 = "0.10"
+
+[lints.rust]
+unsafe_code = "forbid"
