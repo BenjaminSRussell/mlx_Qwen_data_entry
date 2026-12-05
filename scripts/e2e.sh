@@ -32,4 +32,17 @@ set +e
 "$BIN" profile --log "$work/missing.log" > /dev/null 2>&1
 [ $? -eq 2 ] || { echo "missing log must exit 2"; exit 1; }
 set -e
+if [ -n "${QWEN_DBA_DATABASE_URL:-}" ]; then
+  "$BIN" init-db > /dev/null
+  "$BIN" profile --save --log "$here/tests/golden/workload.jsonl" --source-type application_logs --log-format json     --min-query-count 5 --window-minutes 100000000 --now 2026-03-04T05:06:07 > /dev/null
+  "$BIN" eval --rag-dataset "$here/examples/sample_rag_dataset.json" > /dev/null
+  "$BIN" recommend --db > "$work/rec_db.json"
+  grep -q EXPLAIN "$work/rec_db.json"
+  "$BIN" status | grep -q "Recommendations:"
+  out="$("$BIN" review propose --title e2e --sql "SELECT 1")"
+  pid="${out%% *}"
+  "$BIN" review approve "$pid" --by e2e > /dev/null
+  "$BIN" review apply "$pid" --by e2e --confirm | grep -q "\[applied\]"
+  echo "e2e (postgres) OK"
+fi
 echo "e2e OK"

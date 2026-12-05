@@ -27,7 +27,7 @@ def _pkg(name, path):
 
 # Import the pure modules without running package __init__ files (they pull in MLX / the database layer).
 _pkg("qwen_dba", PKG)
-for sub in ("common", "profiler", "architect", "eval_harness"):
+for sub in ("common", "profiler", "architect", "eval_harness", "review"):
     _pkg(f"qwen_dba.{sub}", PKG / sub)
 import logging  # noqa: E402
 
@@ -39,10 +39,13 @@ _db.get_primary_db = _db.get_metrics_db = lambda: None
 sys.modules["qwen_dba.common.database"] = _db
 
 from qwen_dba.common.models import EvalResult, WorkloadSnapshot  # noqa: E402
-from qwen_dba.profiler import aggregator, parsers  # noqa: E402
+from qwen_dba.profiler import aggregator, parsers, pg_stat_statements as pgss  # noqa: E402
 from qwen_dba.profiler.fingerprint import QueryFingerprinter  # noqa: E402
 from qwen_dba.architect import prompt_builder, stub  # noqa: E402
 from qwen_dba.eval_harness import evaluators  # noqa: E402
+
+from qwen_dba.review import sqlcheck  # noqa: E402
+import pglast  # noqa: E402
 
 FIXED = datetime(2026, 3, 4, 5, 6, 7, 890123)
 
@@ -142,6 +145,76 @@ def workload(tmp):
     return "\n".join(json.dumps(l) for l in lines) + "\n"
 
 
+SQL_CASES = [
+    "SELECT 1", "select a, b from t where x = 1", "CREATE INDEX idx_t_a ON t (a)", "CREATE INDEX CONCURRENTLY i ON t (a, b) WHERE c",
+    "DROP TABLE t", "DROP INDEX i", "DROP VIEW v", "DROP SCHEMA s CASCADE", "TRUNCATE t", "TRUNCATE a, b",
+    "DELETE FROM t", "DELETE FROM t WHERE id = 1", "UPDATE t SET a = 1", "UPDATE t SET a = 1 WHERE b = 2",
+    "ALTER TABLE t DROP COLUMN c", "ALTER TABLE t ALTER COLUMN c TYPE bigint", "ALTER TABLE t ADD COLUMN c int",
+    "ALTER TABLE t DROP CONSTRAINT k", "ALTER TABLE t ALTER COLUMN c DROP NOT NULL", "ALTER TABLE t ADD COLUMN c int, DROP COLUMN d",
+    "ALTER SYSTEM SET work_mem = '64MB'", "SET work_mem = '64MB'", "VACUUM ANALYZE t", "EXPLAIN (ANALYZE, BUFFERS) SELECT 1",
+    "INSERT INTO t (a) VALUES (1)", "INSERT INTO t SELECT * FROM u ON CONFLICT DO NOTHING",
+    "BEGIN; DROP TABLE a; DELETE FROM b; COMMIT;", "SELECT 1; SELECT 2", "CREATE TABLE t (id serial PRIMARY KEY, n text)",
+    "WITH c AS (SELECT 1) SELECT * FROM c", "SELEC 1", "SELECT FROM WHERE", "SELECT * FROM", "CREATE INDEX ON", "DROP",
+    "", "   ", "-- only a comment", "/* nothing */ ;", ";", "SELECT 'unterminated", "SELECT é FROM café",
+    "COMMENT ON TABLE t IS 'x'", "GRANT SELECT ON t TO r", "CREATE EXTENSION IF NOT EXISTS pg_stat_statements",
+    "DROP TABLE IF EXISTS a, b CASCADE", "CREATE OR REPLACE VIEW v AS SELECT 1", "REINDEX TABLE t", "ANALYZE",
+]
+
+
+def sql_cases():
+    out = []
+    for sql in SQL_CASES:
+        c = sqlcheck.check_sql(sql)
+        try:
+            fp = pglast.fingerprint(sql)
+        except Exception:
+            fp = None
+        out.append({"sql": sql, "ok": c.ok, "error": c.error, "statement_types": c.statement_types,
+                    "destructive": c.destructive, "normalized": c.normalized, "fingerprint": fp})
+    diffs = []
+    for cur, new in [(None, "CREATE INDEX i ON t (a)"), ("CREATE INDEX i ON t (a)", "CREATE INDEX i ON t (a, b)"),
+                     ("select 1", "SELECT   1"), ("SELECT 1", "SELECT 1"), (None, "not sql at all"),
+                     ("ALTER TABLE t ADD COLUMN c int", "ALTER TABLE t ADD COLUMN c bigint"), ("", "SELECT a, b, c FROM t WHERE x > 1"),
+                     ("l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10", "l1\nl2\nl3\nl4\nX5\nl6\nl7\nl8\nl9\nl10"),
+                     ("a\nb\nc", "a\nc"), ("a  \nb", "a\nb\nc  "), ("x\ny\nz", "q"),
+                     ("1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14", "0\n1\n2\n3\n4\n5\n6\nSEVEN\n8\n9\n10\n11\n12\n13\n14\n15")]:
+        diffs.append({"current": cur, "proposed": new, "diff": sqlcheck.render_diff(cur, new)})
+    return {"checks": out, "diffs": diffs}
+
+
+def pgss_rows():
+    R = pgss.StatementRow
+    return [
+        R("SELECT * FROM users WHERE id = $1", 100, 250.5, 2.505, 1.25, 0.5, 20.0, 100, 900, 100, 11, 5, 10),
+        R("SELECT * FROM users WHERE id = 42", 50, 100.0, 2.0, 0.5, 1.0, 5.0, 50, 400, 20, 12, 5, 10),
+        R("UPDATE t SET a = $1 WHERE b = $2", 10, 90.0, 9.0, 3.0, 4.0, 15.0, 10, 30, 5, 13, 5, 10),
+        R("INSERT INTO log (m) VALUES ($1)", 1000, 50.0, 0.05, 0.01, 0.01, 0.5, 1000, 0, 0, 14, 5, 11),
+        R("SELECT 1", 1, 0.0, 0.0, 0.0, 0.0, 0.0, 1, 0, 0, None, 5, 10),
+        R("SELECT pg_sleep($1)", 3, 3000.0, 1000.0, 0.0, 1000.0, 1000.0, 3, 0, 0, 15, 5, 10),
+    ]
+
+
+def pgss_cases():
+    R = pgss.StatementRow
+    rows = pgss_rows()
+    prev = {r.key: r for r in [
+        R("SELECT * FROM users WHERE id = $1", 40, 90.5, 2.2625, 1.0, 0.5, 18.0, 40, 300, 40, 11, 5, 10),
+        R("UPDATE t SET a = $1 WHERE b = $2", 10, 90.0, 9.0, 3.0, 4.0, 15.0, 10, 30, 5, 13, 5, 10),   # no new calls
+        R("INSERT INTO log (m) VALUES ($1)", 5000, 900.0, 0.18, 0.02, 0.01, 0.9, 5000, 10, 10, 14, 5, 11),  # went backwards
+        R("SELECT 1", 1, 0.0, 0.0, 0.0, 0.0, 0.0, 1, 0, 0, None, 5, 10),
+    ]}
+    fp = QueryFingerprinter()
+    dump_row = lambda r: {k: getattr(r, k) for k in r.__dataclass_fields__}
+    deltas = pgss.delta_rows(rows, prev)
+    out = {"rows": [dump_row(r) for r in rows], "previous": [dump_row(r) for r in prev.values()],
+           "delta": [dump_row(r) for r in deltas], "delta_none": [dump_row(r) for r in pgss.delta_rows(rows, None)]}
+    ts = datetime(2026, 1, 2, 3, 4, 5)
+    out["snapshots"] = {}
+    for name, rs, minc in [("all", rows, 1), ("min50", rows, 50), ("delta", deltas, 1)]:
+        out["snapshots"][name] = [dump(s) for s in pgss.rows_to_snapshots(rs, fp, FIXED, ts, FIXED, min_calls=minc)]
+    return out
+
+
 def main():
     import tempfile
     tmp = Path(tempfile.mkdtemp())
@@ -231,6 +304,8 @@ def main():
     st.append({"snapshots": [ins], "recommendation": dump(stub.StubArchitect().generate_recommendation(
         workload_snapshots=[WorkloadSnapshot.model_validate(ins)]))})
     out["stub"] = st
+    out["sqlcheck"] = sql_cases()
+    out["pgss"] = pgss_cases()
     (HERE / "expected.json").write_bytes(json.dumps(out, indent=1, ensure_ascii=True).encode("utf-8"))
     print("golden fixtures written to", HERE)
 

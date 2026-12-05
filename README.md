@@ -20,9 +20,23 @@ qwendba eval-slo --avg-p95 100 --avg-p99 200     # exit 1 when the SLO is violat
 Parity with the Python is checked against golden fixtures made by running the original code
 (`PYTHONUTF8=1 python tests/golden/gen_golden.py`, needs only `pydantic`); floats must match bit for bit.
 
-Still Python (needs Postgres, `pglast`, SQLAlchemy or MLX with real Qwen weights): `common/` config and DB,
-`profiler/profiler.py` and `pg_stat_statements.py`, `review/` (SQL checks via `libpg_query`, the review queue),
-`architect/` model, store and factory, and the CLI.
+The Postgres layer is Rust too: `libpg_query` via the `pg_query` crate replaces `pglast` (same parser, identical
+statement types and fingerprints), `tokio-postgres` replaces SQLAlchemy/psycopg2, and the models are plain structs
+plus SQL (`db.rs`, `store.rs`, `review.rs`, `pgss.rs`, `profiler.rs`).
+
+```bash
+export QWEN_DBA_DATABASE_URL=postgresql://qwen:qwen@localhost:5432/qwen_dba_test
+qwendba init-db
+qwendba review propose --file examples/review/proposed_query.sql ...   # parse gate, diff, destructive flags
+qwendba review list --status pending | show | approve | reject | apply | audit
+qwendba stats capture | list | export-csv                              # pg_stat_statements snapshots
+```
+
+Postgres tests need a database (`QWEN_DBA_TEST_DATABASE_URL`, e.g. `docker run postgres:16`); they skip without one.
+`tests/golden/gen_golden_db.py` replays the same operations through the Python SQLAlchemy code and the Rust tests
+require identical rows, audit log and CSV exports.
+
+Still Python: only the MLX/Qwen model layer (`architect/` model and factory), which needs Apple's framework and real weights.
 
 ## Overview
 

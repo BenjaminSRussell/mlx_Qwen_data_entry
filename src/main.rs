@@ -1,12 +1,20 @@
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
 use qwendba::aggregator::WorkloadAggregator;
+use qwendba::db::Db;
 use qwendba::evaluators::{evaluate_rag, evaluate_slo, load_dataset, SloMetrics, SloThresholds};
 use qwendba::fingerprint::QueryFingerprinter;
 use qwendba::models::{EvalResult, WorkloadSnapshot};
 use qwendba::parsers::parse_file;
+use qwendba::pgss::StatSnapshotStore;
+use qwendba::profiler::{
+    capture_stat_history, commit_pending_capture, run_all_evaluations,
+    snapshots_from_pg_stat_statements, HarnessOptions, PgssSettings,
+};
 use qwendba::prompt::PromptBuilder;
 use qwendba::pyjson::{dumps, Opts};
+use qwendba::review::{ProposeArgs, ReviewQueue};
+use qwendba::store;
 use qwendba::stub::generate_recommendation;
 use qwendba::ts::Ts;
 use serde_json::Value;
@@ -18,8 +26,89 @@ use std::path::PathBuf;
     about = "Qwen-DBA: workload profiling, prompt building and evaluation (Rust)"
 )]
 struct Cli {
+    /// Metrics database (postgresql://user:pass@host:port/db; `postgresql+psycopg2://` also accepted).
+    #[arg(long, env = "QWEN_DBA_DATABASE_URL", global = true)]
+    database_url: Option<String>,
+    /// Primary database that proposals are applied to and pg_stat_statements is read from (default: the metrics database).
+    #[arg(long, env = "QWEN_DBA_PRIMARY_URL", global = true)]
+    primary_url: Option<String>,
     #[command(subcommand)]
     cmd: Cmd,
+}
+
+#[derive(Subcommand)]
+enum ReviewCmd {
+    /// Queue a write for review (unparseable SQL is queued too but can never be applied).
+    Propose {
+        #[arg(long)]
+        sql: Option<String>,
+        #[arg(long)]
+        file: Option<PathBuf>,
+        #[arg(long)]
+        current_file: Option<PathBuf>,
+        #[arg(long)]
+        title: String,
+        #[arg(long)]
+        confidence: Option<f64>,
+        #[arg(long, default_value = "primary")]
+        target: String,
+        #[arg(long = "by")]
+        actor: Option<String>,
+    },
+    List {
+        #[arg(long)]
+        status: Option<String>,
+        #[arg(long, default_value_t = 20)]
+        limit: i64,
+    },
+    Show {
+        proposal_id: String,
+    },
+    Approve {
+        proposal_id: String,
+        #[arg(long = "by")]
+        actor: String,
+        #[arg(long)]
+        reason: Option<String>,
+    },
+    Reject {
+        proposal_id: String,
+        #[arg(long = "by")]
+        actor: String,
+        #[arg(long)]
+        reason: String,
+    },
+    /// Run the approved SQL on its target database in one transaction. Needs --confirm.
+    Apply {
+        proposal_id: String,
+        #[arg(long = "by")]
+        actor: String,
+        #[arg(long)]
+        confirm: bool,
+    },
+    Audit {
+        proposal_id: Option<String>,
+        #[arg(long, default_value_t = 50)]
+        limit: i64,
+    },
+}
+
+#[derive(Subcommand)]
+enum StatsCmd {
+    /// Store one pg_stat_statements capture.
+    Snapshot,
+    List {
+        #[arg(long, default_value_t = 20)]
+        limit: i64,
+    },
+    Prune {
+        #[arg(long)]
+        days: Option<f64>,
+    },
+    Export {
+        #[arg(long)]
+        csv: PathBuf,
+    },
 }
 
 #[derive(Subcommand)]
@@ -41,7 +130,46 @@ enum Cmd {
         /// Snapshot timestamp (ISO-8601); defaults to now.
         #[arg(long)]
         now: Option<String>,
+        /// Also write the snapshots to the metrics database.
+        #[arg(long)]
+        save: bool,
     },
+    /// Read workload from pg_stat_statements (deltas against the previous stored capture) instead of a log.
+    ProfilePgss {
+        #[arg(long)]
+        save: bool,
+        #[arg(long, default_value_t = 1)]
+        min_calls: i64,
+        #[arg(long)]
+        no_deltas: bool,
+        #[arg(long)]
+        reset_after_read: bool,
+        #[arg(long, default_value_t = 30.0)]
+        retention_days: f64,
+    },
+    /// Create the qwen_dba schema (idempotent).
+    InitDb,
+    /// Row counts of the qwen_dba tables.
+    Status,
+    /// Run the evaluations (RAG when --rag-dataset is given, SLO from the last hour of snapshots) and store the results.
+    Eval {
+        #[arg(long)]
+        rag_dataset: Option<PathBuf>,
+        #[arg(long, default_value_t = 500.0)]
+        p95_threshold_ms: f64,
+        #[arg(long, default_value_t = 1000.0)]
+        p99_threshold_ms: f64,
+        #[arg(long, default_value_t = 0.001)]
+        error_rate_threshold: f64,
+        #[arg(long)]
+        business_metric: Option<String>,
+    },
+    /// Human review queue for proposed writes.
+    #[command(subcommand)]
+    Review(ReviewCmd),
+    /// pg_stat_statements capture history.
+    #[command(subcommand)]
+    Stats(StatsCmd),
     /// Build the analysis prompt from a snapshots JSON file (output of `profile`).
     Prompt {
         #[arg(long)]
@@ -87,6 +215,9 @@ enum Cmd {
     Recommend {
         #[arg(long)]
         snapshots: Option<PathBuf>,
+        /// Load the top snapshots from the metrics database and store the recommendation there.
+        #[arg(long)]
+        db: bool,
         #[arg(long)]
         id: Option<String>,
         #[arg(long)]
@@ -121,8 +252,26 @@ fn pretty(v: &Value) -> String {
     )
 }
 
+type Urls = (Option<String>, Option<String>);
+
+fn metrics(u: &Urls) -> Result<Db> {
+    Db::connect(u.0.as_deref().ok_or_else(|| {
+        anyhow::anyhow!("no database: pass --database-url or set QWEN_DBA_DATABASE_URL")
+    })?)
+}
+
+fn primary_url(u: &Urls) -> Result<String> {
+    u.1.clone().or_else(|| u.0.clone()).ok_or_else(|| {
+        anyhow::anyhow!(
+            "no database: pass --primary-url/--database-url or set QWEN_DBA_PRIMARY_URL"
+        )
+    })
+}
+
 fn run() -> Result<u8> {
-    match Cli::parse().cmd {
+    let cli = Cli::parse();
+    let cli_urls: Urls = (cli.database_url.clone(), cli.primary_url.clone());
+    match cli.cmd {
         Cmd::Fingerprint { sql } => {
             let f = QueryFingerprinter::default();
             let v = serde_json::json!({
@@ -140,6 +289,7 @@ fn run() -> Result<u8> {
             window_minutes,
             min_query_count,
             now,
+            save,
         } => {
             let now = ts_arg(&now)?;
             let mut logs = parse_file(&log, &source_type, &log_format, now)?;
@@ -149,6 +299,10 @@ fn run() -> Result<u8> {
                 ..Default::default()
             };
             let snaps = agg.aggregate(&mut logs, now);
+            if save {
+                let n = store::save_snapshots(&metrics(&cli_urls)?, &snaps);
+                eprintln!("Saved {n} workload snapshots");
+            }
             println!(
                 "{}",
                 pretty(&Value::Array(
@@ -226,16 +380,222 @@ fn run() -> Result<u8> {
         }
         Cmd::Recommend {
             snapshots: s,
+            db: use_db,
             id,
             now,
         } => {
-            let snaps = s.as_ref().map(snapshots).transpose()?.unwrap_or_default();
+            let snaps = if use_db {
+                store::load_recent_workload_snapshots(&metrics(&cli_urls)?, 50)?
+            } else {
+                s.as_ref().map(snapshots).transpose()?.unwrap_or_default()
+            };
             let id = id.unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+            let rec = generate_recommendation(&snaps, &id, ts_arg(&now)?);
+            if use_db && !store::save_recommendation(&metrics(&cli_urls)?, &rec) {
+                return Ok(2);
+            }
+            println!("{}", pretty(&rec));
+        }
+        Cmd::InitDb => {
+            metrics(&cli_urls)?.init_schema()?;
+            println!("qwen_dba schema initialized");
+        }
+        Cmd::Status => {
+            for (name, n) in store::status_counts(&metrics(&cli_urls)?)? {
+                println!("{name}: {n}");
+            }
+        }
+        Cmd::ProfilePgss {
+            save,
+            min_calls,
+            no_deltas,
+            reset_after_read,
+            retention_days,
+        } => {
+            let (m, t) = (metrics(&cli_urls)?, Db::connect(&primary_url(&cli_urls)?)?);
+            let st = PgssSettings {
+                min_calls,
+                use_deltas: !no_deltas,
+                reset_after_read,
+                retention_days,
+                ..Default::default()
+            };
+            let (snaps, pending) = snapshots_from_pg_stat_statements(&m, &t, &st, Ts::now())?;
+            if save {
+                let n = store::save_snapshots(&m, &snaps);
+                let (stored, pruned) = commit_pending_capture(&m, &t, &st, pending)?;
+                eprintln!("Saved {n} workload snapshots; stored {stored} pg_stat_statements rows (pruned {pruned} old)");
+            }
             println!(
                 "{}",
-                pretty(&generate_recommendation(&snaps, &id, ts_arg(&now)?))
+                pretty(&Value::Array(
+                    snaps.iter().map(WorkloadSnapshot::to_json).collect()
+                ))
             );
         }
+        Cmd::Eval {
+            rag_dataset,
+            p95_threshold_ms,
+            p99_threshold_ms,
+            error_rate_threshold,
+            business_metric,
+        } => {
+            let o = HarnessOptions {
+                rag_dataset: rag_dataset.as_deref(),
+                slo: SloThresholds {
+                    p95_ms: p95_threshold_ms,
+                    p99_ms: p99_threshold_ms,
+                    error_rate: error_rate_threshold,
+                },
+                business_metric: business_metric.as_deref(),
+            };
+            let results = run_all_evaluations(&metrics(&cli_urls)?, &o, Ts::now())?;
+            println!("{}", pretty(&Value::Array(results)));
+        }
+        Cmd::Review(rc) => return review(rc, &cli_urls),
+        Cmd::Stats(sc) => return stats(sc, &cli_urls),
+    }
+    Ok(0)
+}
+
+fn review_queue(u: &Urls) -> Result<ReviewQueue> {
+    let target = primary_url(u)?;
+    Ok(ReviewQueue::new(
+        metrics(u)?,
+        Some(Box::new(move |_| Db::connect(&target))),
+        None,
+    ))
+}
+
+fn print_proposal(p: &qwendba::review::Proposal) {
+    println!("{} [{}] {}", p.proposal_id, p.status, p.title);
+    if !p.parse_ok {
+        println!(
+            "  does not parse: {}",
+            p.parse_error.as_deref().unwrap_or("")
+        );
+    }
+    for d in &p.destructive {
+        println!("  DESTRUCTIVE: {d}");
+    }
+    println!("{}", p.diff());
+}
+
+fn review(rc: ReviewCmd, u: &Urls) -> Result<u8> {
+    let q = review_queue(u)?;
+    let run = |r: Result<qwendba::review::Proposal>| -> Result<u8> {
+        match r {
+            Ok(p) => {
+                print_proposal(&p);
+                Ok(0)
+            }
+            Err(e) if e.downcast_ref::<qwendba::review::ReviewError>().is_some() => {
+                eprintln!("refused: {e}");
+                Ok(1)
+            }
+            Err(e) => Err(e),
+        }
+    };
+    match rc {
+        ReviewCmd::Propose {
+            sql,
+            file,
+            current_file,
+            title,
+            confidence,
+            target,
+            actor,
+        } => {
+            let sql = match (sql, file) {
+                (Some(s), None) => s,
+                (None, Some(f)) => std::fs::read_to_string(f)?,
+                _ => bail!("give exactly one of --sql / --file"),
+            };
+            let cur = current_file.map(std::fs::read_to_string).transpose()?;
+            let args = ProposeArgs {
+                confidence,
+                current_sql: cur.as_deref(),
+                target_db: Some(&target),
+                actor: actor.as_deref(),
+                ..Default::default()
+            };
+            run(q.propose(&sql, &title, &args))
+        }
+        ReviewCmd::List { status, limit } => {
+            for p in q.list(status.as_deref(), limit)? {
+                println!(
+                    "{}\t{}\t{}\t{}",
+                    p.proposal_id,
+                    p.status,
+                    p.created_at.iso(),
+                    p.title
+                );
+            }
+            Ok(0)
+        }
+        ReviewCmd::Show { proposal_id } => run(q.get(&proposal_id)),
+        ReviewCmd::Approve {
+            proposal_id,
+            actor,
+            reason,
+        } => run(q.approve(&proposal_id, &actor, reason.as_deref())),
+        ReviewCmd::Reject {
+            proposal_id,
+            actor,
+            reason,
+        } => run(q.reject(&proposal_id, &actor, &reason)),
+        ReviewCmd::Apply {
+            proposal_id,
+            actor,
+            confirm,
+        } => {
+            if !confirm {
+                print_proposal(&q.get(&proposal_id)?);
+                eprintln!("not applied: review the diff above, then re-run with --confirm");
+                return Ok(1);
+            }
+            run(q.apply(&proposal_id, &actor, true))
+        }
+        ReviewCmd::Audit { proposal_id, limit } => {
+            println!(
+                "{}",
+                pretty(&Value::Array(q.audit_log(proposal_id.as_deref(), limit)?))
+            );
+            Ok(0)
+        }
+    }
+}
+
+fn stats(sc: StatsCmd, u: &Urls) -> Result<u8> {
+    let m = metrics(u)?;
+    let st = StatSnapshotStore::new(&m);
+    match sc {
+        StatsCmd::Snapshot => {
+            let n = capture_stat_history(
+                &m,
+                &Db::connect(&primary_url(u)?)?,
+                &PgssSettings::default(),
+            )?;
+            println!("stored {n} statements");
+        }
+        StatsCmd::List { limit } => {
+            for (ts, n, calls) in st.captures(limit)? {
+                println!("{}\t{n} statements\t{calls} calls", ts.iso());
+            }
+        }
+        StatsCmd::Prune { days } => println!(
+            "pruned {} rows",
+            st.prune(
+                Some(days.unwrap_or(PgssSettings::default().retention_days)),
+                None,
+                None
+            )?
+        ),
+        StatsCmd::Export { csv } => println!(
+            "wrote {} rows to {}",
+            st.export_csv(&csv, None, None)?,
+            csv.display()
+        ),
     }
     Ok(0)
 }

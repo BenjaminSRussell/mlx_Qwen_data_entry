@@ -159,3 +159,255 @@ fn prompt_system_flag_prints_the_system_prompt() {
         .unwrap());
     assert!(out.starts_with("You are an expert Database Administrator AI assistant"));
 }
+
+// ---------------------------------------------------------------- with a real PostgreSQL
+
+static DB_LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
+fn db_url() -> Option<String> {
+    match std::env::var("QWEN_DBA_TEST_DATABASE_URL") {
+        Ok(u) if !u.is_empty() => Some(u),
+        _ => {
+            assert!(
+                std::env::var("QWENDBA_REQUIRE_DB").is_err(),
+                "QWENDBA_REQUIRE_DB is set but QWEN_DBA_TEST_DATABASE_URL is not"
+            );
+            eprintln!("SKIPPED: QWEN_DBA_TEST_DATABASE_URL not set");
+            None
+        }
+    }
+}
+
+fn dbbin(url: &str) -> Command {
+    let mut c = bin();
+    c.env("QWEN_DBA_DATABASE_URL", url)
+        .env_remove("QWEN_DBA_PRIMARY_URL")
+        .env_remove("REVIEW_MODE");
+    c
+}
+
+fn fresh_db() -> Option<(std::sync::MutexGuard<'static, ()>, String)> {
+    let url = db_url()?;
+    let g = DB_LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    let db = qwendba::db::Db::connect(&url).unwrap();
+    db.batch("DROP SCHEMA IF EXISTS qwen_dba CASCADE").unwrap();
+    Some((g, url))
+}
+
+fn count(url: &str, table: &str) -> i64 {
+    qwendba::db::Db::connect(url)
+        .unwrap()
+        .query(&format!("SELECT COUNT(*) FROM qwen_dba.{table}"), &[])
+        .unwrap()[0]
+        .get(0)
+}
+
+#[test]
+fn db_pipeline_init_profile_eval_recommend_status() {
+    let Some((_g, url)) = fresh_db() else { return };
+    ok(&dbbin(&url).arg("init-db").output().unwrap());
+    ok(&dbbin(&url).arg("init-db").output().unwrap()); // idempotent
+    let log = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("examples")
+        .join("sample_postgres_log.txt");
+    let o = dbbin(&url)
+        .args([
+            "profile",
+            "--save",
+            "--min-query-count",
+            "1",
+            "--window-minutes",
+            "10000000",
+            "--log",
+        ])
+        .arg(&log)
+        .output()
+        .unwrap();
+    ok(&o);
+    assert!(count(&url, "workload_snapshots") >= 1);
+    let ds = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("examples")
+        .join("sample_rag_dataset.json");
+    let ev: Value = serde_json::from_str(&ok(&dbbin(&url)
+        .args(["eval", "--rag-dataset"])
+        .arg(&ds)
+        .output()
+        .unwrap()))
+    .unwrap();
+    assert_eq!(ev.as_array().unwrap().len(), 2);
+    assert_eq!(count(&url, "eval_results"), 2);
+    let rec: Value = serde_json::from_str(&ok(&dbbin(&url)
+        .args(["recommend", "--db"])
+        .output()
+        .unwrap()))
+    .unwrap();
+    assert!(
+        rec["migration_sql"]
+            .as_str()
+            .unwrap()
+            .starts_with("EXPLAIN"),
+        "built from the stored snapshots, not the health check"
+    );
+    assert_eq!(count(&url, "recommendations"), 1);
+    let status = ok(&dbbin(&url).arg("status").output().unwrap());
+    assert!(
+        status.contains("Recommendations: 1") && status.contains("Pending Recommendations: 1"),
+        "{status}"
+    );
+}
+
+#[test]
+fn db_commands_without_a_url_exit_2_with_a_hint() {
+    let o = bin()
+        .env_remove("QWEN_DBA_DATABASE_URL")
+        .arg("status")
+        .output()
+        .unwrap();
+    assert_eq!(o.status.code(), Some(2));
+    assert!(String::from_utf8_lossy(&o.stderr).contains("--database-url"));
+}
+
+#[test]
+fn review_cli_requires_approval_and_confirmation() {
+    let Some((_g, url)) = fresh_db() else { return };
+    ok(&dbbin(&url).arg("init-db").output().unwrap());
+    qwendba::db::Db::connect(&url)
+        .unwrap()
+        .batch("DROP TABLE IF EXISTS cli_t; CREATE TABLE cli_t (a int)")
+        .unwrap();
+    let out = ok(&dbbin(&url)
+        .args([
+            "review",
+            "propose",
+            "--title",
+            "idx",
+            "--sql",
+            "CREATE INDEX cli_i ON cli_t (a)",
+        ])
+        .output()
+        .unwrap());
+    let id = out.split_whitespace().next().unwrap().to_string();
+    assert!(id.starts_with("pw-") && out.contains("[pending]") && out.contains("+++ proposed"));
+    let blocked = dbbin(&url)
+        .args(["review", "apply", &id, "--by", "me", "--confirm"])
+        .output()
+        .unwrap();
+    assert_eq!(blocked.status.code(), Some(1), "not approved: refused");
+    assert!(String::from_utf8_lossy(&blocked.stderr).contains("not approved"));
+    ok(&dbbin(&url)
+        .args(["review", "approve", &id, "--by", "alice"])
+        .output()
+        .unwrap());
+    let unconfirmed = dbbin(&url)
+        .args(["review", "apply", &id, "--by", "me"])
+        .output()
+        .unwrap();
+    assert_eq!(unconfirmed.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&unconfirmed.stderr).contains("--confirm"));
+    let applied = ok(&dbbin(&url)
+        .args(["review", "apply", &id, "--by", "me", "--confirm"])
+        .output()
+        .unwrap());
+    assert!(applied.contains("[applied]"));
+    let audit: Value = serde_json::from_str(&ok(&dbbin(&url)
+        .args(["review", "audit", &id])
+        .output()
+        .unwrap()))
+    .unwrap();
+    assert_eq!(
+        audit
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|a| a["action"].as_str().unwrap())
+            .collect::<Vec<_>>(),
+        vec!["apply", "approve", "apply_blocked", "propose"]
+    );
+    let list = ok(&dbbin(&url)
+        .args(["review", "list", "--status", "applied"])
+        .output()
+        .unwrap());
+    assert!(list.contains(&id));
+}
+
+#[test]
+fn review_cli_rejects_unparseable_sql_and_needs_a_reason() {
+    let Some((_g, url)) = fresh_db() else { return };
+    ok(&dbbin(&url).arg("init-db").output().unwrap());
+    let out = ok(&dbbin(&url)
+        .args(["review", "propose", "--title", "typo", "--sql", "SELEC 1"])
+        .output()
+        .unwrap());
+    let id = out.split_whitespace().next().unwrap().to_string();
+    assert!(out.contains("does not parse"));
+    assert_eq!(
+        dbbin(&url)
+            .args(["review", "approve", &id, "--by", "a"])
+            .output()
+            .unwrap()
+            .status
+            .code(),
+        Some(1)
+    );
+    assert_eq!(
+        dbbin(&url)
+            .args(["review", "reject", &id, "--by", "a", "--reason", " "])
+            .output()
+            .unwrap()
+            .status
+            .code(),
+        Some(1)
+    );
+    assert!(ok(&dbbin(&url)
+        .args(["review", "reject", &id, "--by", "a", "--reason", "typo"])
+        .output()
+        .unwrap())
+    .contains("[rejected]"));
+}
+
+#[test]
+fn stats_cli_captures_lists_exports_and_prunes() {
+    let Some((_g, url)) = fresh_db() else { return };
+    let db = qwendba::db::Db::connect(&url).unwrap();
+    if db
+        .batch("CREATE EXTENSION IF NOT EXISTS pg_stat_statements")
+        .is_err()
+        || db
+            .query("SELECT 1 FROM pg_stat_statements LIMIT 1", &[])
+            .is_err()
+    {
+        assert!(
+            std::env::var("QWENDBA_REQUIRE_PGSS").is_err(),
+            "pg_stat_statements is not preloaded"
+        );
+        eprintln!("SKIPPED: pg_stat_statements not preloaded");
+        return;
+    }
+    ok(&dbbin(&url).arg("init-db").output().unwrap());
+    db.query("SELECT $1::int AS stats_cli_marker", &[&123i32])
+        .unwrap();
+    assert!(ok(&dbbin(&url).args(["stats", "snapshot"]).output().unwrap()).starts_with("stored "));
+    assert!(count(&url, "stat_snapshots") > 0);
+    assert!(ok(&dbbin(&url).args(["stats", "list"]).output().unwrap()).contains("statements"));
+    let dir = tempfile::tempdir().unwrap();
+    let csv = dir.path().join("o.csv");
+    ok(&dbbin(&url)
+        .args(["stats", "export", "--csv"])
+        .arg(&csv)
+        .output()
+        .unwrap());
+    assert!(std::fs::read_to_string(&csv)
+        .unwrap()
+        .contains("stats_cli_marker"));
+    let p: Value = serde_json::from_str(&ok(&dbbin(&url)
+        .args(["profile-pgss", "--save"])
+        .output()
+        .unwrap()))
+    .unwrap();
+    assert!(p.is_array());
+    assert!(ok(&dbbin(&url)
+        .args(["stats", "prune", "--days", "0.000001"])
+        .output()
+        .unwrap())
+    .starts_with("pruned "));
+}

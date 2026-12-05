@@ -7,10 +7,14 @@ license = "MIT"
 
 [dependencies]
 anyhow = "1"
-clap = { version = "4", features = ["derive"] }
+clap = { version = "4", features = ["derive", "env"] }
+pg_query = "18.1.0"
 regex = "1"
 serde_json = { version = "1", features = ["preserve_order", "float_roundtrip"] }
 sha2 = "0.10"
+similar = "3.2.1"
+tokio = { version = "1.54.1", features = ["rt", "net", "time"] }
+tokio-postgres = "0.7.19"
 uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]

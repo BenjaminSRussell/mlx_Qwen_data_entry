@@ -277,3 +277,128 @@ fn stub_recommendations_match_python() {
         }
     }
 }
+
+#[test]
+fn sqlcheck_matches_pglast() {
+    use qwendba::sqlcheck::{check_sql, fingerprint, render_diff};
+    let exp = expected();
+    let cases = exp["sqlcheck"]["checks"].as_array().unwrap();
+    assert!(cases.len() > 45);
+    for c in cases {
+        let sql = c["sql"].as_str().unwrap();
+        let got = check_sql(Some(sql));
+        assert_eq!(got.ok, c["ok"].as_bool().unwrap(), "ok for {sql:?}");
+        assert_eq!(
+            json!(got.statement_types),
+            c["statement_types"],
+            "statement types for {sql:?}"
+        );
+        assert_eq!(
+            json!(got.destructive),
+            c["destructive"],
+            "destructive for {sql:?}"
+        );
+        if let Some(want) = c["error"].as_str() {
+            // pglast appends ", at index N"; the Rust binding exposes only the message
+            let want = want.split(", at index").next().unwrap();
+            assert_eq!(got.error.as_deref(), Some(want), "error for {sql:?}");
+        }
+        if !sql.trim().is_empty() {
+            assert_eq!(
+                fingerprint(sql),
+                c["fingerprint"].as_str().map(str::to_string),
+                "fingerprint for {sql:?}"
+            );
+        }
+        assert_eq!(
+            got.normalized.is_some(),
+            c["normalized"].is_string(),
+            "normalized presence for {sql:?}"
+        );
+    }
+    // diff layout is checked on text that does not parse (both sides use the raw lines)
+    for d in exp["sqlcheck"]["diffs"].as_array().unwrap() {
+        let (cur, new) = (d["current"].as_str(), d["proposed"].as_str().unwrap());
+        let parses =
+            |s: Option<&str>| s.is_none_or(|x| x.trim().is_empty() || check_sql(Some(x)).ok);
+        if parses(cur) && parses(Some(new)) {
+            continue; // normalised text is re-rendered by libpg_query's deparser, not pglast's prettifier
+        }
+        assert_eq!(
+            render_diff(cur, new, 3),
+            d["diff"].as_str().unwrap(),
+            "diff {cur:?} -> {new:?}"
+        );
+    }
+}
+
+fn stat_row(v: &Value) -> qwendba::pgss::StatementRow {
+    let i = |k: &str| v[k].as_i64();
+    let g = |k: &str| v[k].as_f64().unwrap();
+    qwendba::pgss::StatementRow {
+        query: v["query"].as_str().unwrap().into(),
+        calls: i("calls").unwrap(),
+        total_exec_time_ms: g("total_exec_time_ms"),
+        mean_exec_time_ms: g("mean_exec_time_ms"),
+        stddev_exec_time_ms: g("stddev_exec_time_ms"),
+        min_exec_time_ms: g("min_exec_time_ms"),
+        max_exec_time_ms: g("max_exec_time_ms"),
+        rows: i("rows").unwrap(),
+        shared_blks_hit: i("shared_blks_hit").unwrap(),
+        shared_blks_read: i("shared_blks_read").unwrap(),
+        queryid: i("queryid"),
+        dbid: i("dbid"),
+        userid: i("userid"),
+    }
+}
+
+fn stat_json(r: &qwendba::pgss::StatementRow) -> Value {
+    json!({"query": r.query, "calls": r.calls, "total_exec_time_ms": r.total_exec_time_ms, "mean_exec_time_ms": r.mean_exec_time_ms,
+        "stddev_exec_time_ms": r.stddev_exec_time_ms, "min_exec_time_ms": r.min_exec_time_ms, "max_exec_time_ms": r.max_exec_time_ms,
+        "rows": r.rows, "shared_blks_hit": r.shared_blks_hit, "shared_blks_read": r.shared_blks_read, "queryid": r.queryid,
+        "dbid": r.dbid, "userid": r.userid})
+}
+
+#[test]
+fn pg_stat_statements_mapping_matches_python() {
+    use qwendba::pgss::{delta_rows, rows_to_snapshots};
+    let exp = expected()["pgss"].clone();
+    let rows: Vec<_> = exp["rows"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(stat_row)
+        .collect();
+    let prev: std::collections::HashMap<_, _> = exp["previous"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(stat_row)
+        .map(|r| (r.key(), r))
+        .collect();
+    let got = |v: Vec<qwendba::pgss::StatementRow>| Value::Array(v.iter().map(stat_json).collect());
+    let deltas = delta_rows(&rows, Some(&prev));
+    same(&got(deltas.clone()), &exp["delta"], "delta");
+    same(
+        &got(delta_rows(&rows, None)),
+        &exp["delta_none"],
+        "delta_none",
+    );
+    let ts = Ts::from_iso("2026-01-02T03:04:05").unwrap();
+    let fp = QueryFingerprinter::default();
+    for (name, rs, minc) in [
+        ("all", &rows, 1),
+        ("min50", &rows, 50),
+        ("delta", &deltas, 1),
+    ] {
+        let snaps: Vec<Value> = rows_to_snapshots(rs, &fp, fixed(), ts, fixed(), minc)
+            .iter()
+            .map(WorkloadSnapshot::to_json)
+            .collect();
+        same(
+            &Value::Array(snaps),
+            &exp["snapshots"][name],
+            &format!("snapshots.{name}"),
+        );
+    }
+}

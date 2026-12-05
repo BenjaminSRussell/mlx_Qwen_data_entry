@@ -431,3 +431,63 @@ fn window_start_is_inclusive() {
         "a log exactly window_minutes before the newest is still inside the window"
     );
 }
+
+#[test]
+fn pgss_delta_clamps_counters_that_went_down_and_drops_idle_rows() {
+    use qwendba::pgss::{delta_rows, StatementRow};
+    let mk = |calls, total, rows, hit, read| StatementRow {
+        query: "q".into(),
+        calls,
+        total_exec_time_ms: total,
+        rows,
+        shared_blks_hit: hit,
+        shared_blks_read: read,
+        queryid: Some(1),
+        ..Default::default()
+    };
+    let prev: std::collections::HashMap<_, _> = [mk(10, 10.0, 100, 50, 50)]
+        .into_iter()
+        .map(|r| (r.key(), r))
+        .collect();
+    let d = delta_rows(&[mk(12, 12.0, 90, 40, 40)], Some(&prev));
+    assert_eq!(
+        (
+            d[0].calls,
+            d[0].rows,
+            d[0].shared_blks_hit,
+            d[0].shared_blks_read
+        ),
+        (2, 0, 0, 0)
+    );
+    assert!(
+        delta_rows(&[mk(10, 10.0, 100, 50, 50)], Some(&prev)).is_empty(),
+        "no new calls"
+    );
+    let reset = delta_rows(&[mk(3, 3.0, 1, 1, 1)], Some(&prev));
+    assert_eq!(
+        reset[0].calls, 3,
+        "counters went backwards: the row is taken as-is"
+    );
+}
+
+#[test]
+fn csv_lines_follow_python_csv_writer_quoting() {
+    use qwendba::pgss::csv_line;
+    let f = |v: &[&str]| csv_line(&v.iter().map(|s| s.to_string()).collect::<Vec<_>>());
+    assert_eq!(f(&["a", "b c", ""]), "a,b c,\r\n");
+    assert_eq!(
+        f(&["x,y", "q\"r", "l1\nl2"]),
+        "\"x,y\",\"q\"\"r\",\"l1\nl2\"\r\n"
+    );
+}
+
+#[test]
+fn review_mode_env_wins_over_config_and_defaults_on() {
+    use qwendba::review::review_mode_from;
+    assert!(review_mode_from(None, None));
+    assert!(!review_mode_from(None, Some(false)));
+    assert!(!review_mode_from(Some("off"), Some(true)));
+    assert!(!review_mode_from(Some(" FALSE "), None));
+    assert!(review_mode_from(Some("1"), Some(false)));
+    assert!(review_mode_from(Some("  "), None), "blank env is ignored");
+}
