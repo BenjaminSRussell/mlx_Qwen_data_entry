@@ -1,0 +1,4 @@
+{"timestamp": "2025-03-01T10:00:00Z", "collection": "docs", "top_k": 5, "filter": {"a": 1}, "latency_ms": 4.5, "results_count": 5, "status": "success"}
+{"timestamp": "2025-03-01T10:00:01+00:00", "collection": "docs", "top_k": 10, "latency_ms": 9.25, "results_count": 0, "status": "error", "error": "timeout"}
+{"timestamp": "2025-03-01T11:00:01+02:00", "collection": "caf\u00e9", "top_k": 1, "latency_ms": 1}
+{bad

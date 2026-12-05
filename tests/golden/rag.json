@@ -1,0 +1,1 @@
+[{"retrieved": ["a", "b", "c"], "relevant": ["a"]}, {"retrieved": ["x", "b", "c", "d"], "relevant": ["c", "d", "zz"]}, {"retrieved": [], "relevant": ["q"]}, {"retrieved": ["a", "a", "b"], "relevant": []}, {"retrieved": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p"], "relevant": ["p", "a", "k"]}, {}]

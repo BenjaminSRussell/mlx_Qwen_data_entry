@@ -1,0 +1,836 @@
+{
+ "log": [
+  [
+   "save_snapshots",
+   4
+  ],
+  [
+   "save_snapshots_upsert",
+   1
+  ],
+  [
+   "load_recent",
+   [
+    "{\"snapshot_timestamp\":\"2026-03-04T05:06:07.890123\",\"window_start\":\"2025-05-01T12:27:29\",\"window_end\":\"2025-05-01T12:57:29\",\"query_fingerprint\":\"SELECT * FROM USERS WHERE ID = ?\",\"query_type\":\"SELECT\",\"query_source\":\"application\",\"example_query\":\"SELECT * FROM users WHERE id = 584\",\"execution_count\":999,\"total_execution_time_ms\":796.908,\"avg_execution_time_ms\":12.345,\"p50_latency_ms\":51.633,\"p95_latency_ms\":77.7,\"p99_latency_ms\":94.065,\"max_latency_ms\":94.065,\"min_latency_ms\":8.186,\"avg_rows_returned\":25.47,\"avg_rows_scanned\":267.8,\"avg_buffer_hits\":null,\"avg_buffer_misses\":null,\"error_count\":2,\"error_rate\":0.1333,\"impact_score\":5555.5}",
+    "{\"snapshot_timestamp\":\"2026-03-04T05:06:07.890123\",\"window_start\":\"2025-05-01T12:27:29\",\"window_end\":\"2025-05-01T12:57:29\",\"query_fingerprint\":\"UPDATE T SET A = ? WHERE B = ?\",\"query_type\":\"UPDATE\",\"query_source\":\"application\",\"example_query\":\"UPDATE t SET a = 921 WHERE b = 1\",\"execution_count\":7,\"total_execution_time_ms\":340.149,\"avg_execution_time_ms\":48.593,\"p50_latency_ms\":51.676,\"p95_latency_ms\":91.002,\"p99_latency_ms\":91.002,\"max_latency_ms\":91.002,\"min_latency_ms\":15.886,\"avg_rows_returned\":21.0,\"avg_rows_scanned\":244.14,\"avg_buffer_hits\":null,\"avg_buffer_misses\":null,\"error_count\":0,\"error_rate\":0.0,\"impact_score\":340.149}",
+    "{\"snapshot_timestamp\":\"2026-03-04T05:06:07.890123\",\"window_start\":\"2025-05-01T12:27:29\",\"window_end\":\"2025-05-01T12:57:29\",\"query_fingerprint\":\"SELECT NAME FROM ORDERS WHERE TOTAL > ?\",\"query_type\":\"SELECT\",\"query_source\":\"application\",\"example_query\":\"SELECT name FROM orders WHERE total > 19\",\"execution_count\":5,\"total_execution_time_ms\":273.997,\"avg_execution_time_ms\":54.799,\"p50_latency_ms\":56.03,\"p95_latency_ms\":87.281,\"p99_latency_ms\":87.281,\"max_latency_ms\":87.281,\"min_latency_ms\":17.235,\"avg_rows_returned\":25.6,\"avg_rows_scanned\":235.8,\"avg_buffer_hits\":null,\"avg_buffer_misses\":null,\"error_count\":0,\"error_rate\":0.0,\"impact_score\":273.997}"
+   ]
+  ],
+  [
+   "save_recommendation",
+   [
+    true,
+    true,
+    true
+   ]
+  ],
+  [
+   "save_recommendation_duplicate",
+   false
+  ],
+  [
+   "save_eval",
+   [
+    true,
+    true,
+    true
+   ]
+  ],
+  [
+   "apply_before_approval",
+   "refused"
+  ],
+  [
+   "approve_1",
+   "ok:approved"
+  ],
+  [
+   "apply_without_confirm",
+   "refused"
+  ],
+  [
+   "apply_1",
+   "ok:applied"
+  ],
+  [
+   "apply_1_again",
+   "refused"
+  ],
+  [
+   "approve_unparseable",
+   "refused:pw-b52cc82e2c92 does not parse"
+  ],
+  [
+   "reject_without_reason",
+   "refused"
+  ],
+  [
+   "reject_2",
+   "ok:rejected"
+  ],
+  [
+   "approve_rejected",
+   "refused"
+  ],
+  [
+   "approve_4",
+   "ok:approved"
+  ],
+  [
+   "apply_4_fails",
+   "refused"
+  ],
+  [
+   "approve_5_no_actor",
+   "refused"
+  ],
+  [
+   "apply_5_review_off",
+   "refused"
+  ],
+  [
+   "list_pending",
+   [
+    "wipe",
+    "typo"
+   ]
+  ],
+  [
+   "list_all",
+   [
+    "wipe",
+    "will fail at run time",
+    "typo",
+    "drop it",
+    "index name"
+   ]
+  ],
+  [
+   "stat_save",
+   [
+    3,
+    2,
+    1
+   ]
+  ],
+  [
+   "captures",
+   [
+    [
+     "2026-01-10T00:00:00",
+     1,
+     100
+    ],
+    [
+     "2026-01-02T12:30:15.250000",
+     2,
+     1100
+    ],
+    [
+     "2026-01-01T00:00:00",
+     3,
+     1101
+    ]
+   ]
+  ],
+  [
+   "latest",
+   [
+    "2026-01-10 00:00:00",
+    "2026-01-02 12:30:15.250000",
+    "None"
+   ]
+  ],
+  [
+   "load_capture",
+   [
+    [
+     [
+      "11",
+      "5",
+      "10"
+     ],
+     100,
+     250.5
+    ],
+    [
+     [
+      "15",
+      "5",
+      "10"
+     ],
+     1,
+     0.0
+    ],
+    [
+     [
+      "q",
+      "INSERT INTO log (m) VALUES ($1), (',\"quoted\"')",
+      "5",
+      "11"
+     ],
+     1000,
+     50.0
+    ]
+   ]
+  ],
+  [
+   "export_all",
+   6
+  ],
+  [
+   "export_range",
+   3
+  ],
+  [
+   "prune_by_days",
+   5
+  ],
+  [
+   "prune_none",
+   0
+  ],
+  [
+   "prune_before",
+   0
+  ]
+ ],
+ "tables": {
+  "eval_results": [
+   {
+    "config_version": null,
+    "created_at": "2026-12-05T05:08:08.825498",
+    "environment": "production",
+    "error_rate": null,
+    "eval_timestamp": "2026-03-04T05:06:07.890123",
+    "eval_type": "rag_accuracy",
+    "failed_count": null,
+    "id": 1,
+    "metrics": {
+     "mrr": 0.5,
+     "test_count": 3
+    },
+    "notes": null,
+    "overall_score": 0.5,
+    "p95_latency_ms": null,
+    "p99_latency_ms": null,
+    "passed_count": null,
+    "rag_mrr": 0.5,
+    "rag_precision_at_k": 0.25,
+    "rag_recall_at_k": 0.75,
+    "slo_passed": false,
+    "slo_violations": {},
+    "test_count": 3
+   },
+   {
+    "config_version": null,
+    "created_at": "2026-12-05T05:08:08.855669",
+    "environment": "production",
+    "error_rate": 0.0123,
+    "eval_timestamp": "2026-03-04T05:06:07.890123",
+    "eval_type": "slo_check",
+    "failed_count": null,
+    "id": 2,
+    "metrics": {
+     "slo_passed": false
+    },
+    "notes": null,
+    "overall_score": null,
+    "p95_latency_ms": 600.123,
+    "p99_latency_ms": 1200.5,
+    "passed_count": null,
+    "rag_mrr": null,
+    "rag_precision_at_k": null,
+    "rag_recall_at_k": null,
+    "slo_passed": false,
+    "slo_violations": {
+     "p95_latency": {
+      "actual": 600.123456,
+      "threshold": 500
+     }
+    },
+    "test_count": null
+   },
+   {
+    "config_version": null,
+    "created_at": "2026-12-05T05:08:08.869402",
+    "environment": "production",
+    "error_rate": null,
+    "eval_timestamp": "2026-03-04T05:06:07.890123",
+    "eval_type": "business_metrics",
+    "failed_count": null,
+    "id": 3,
+    "metrics": {
+     "score": 0.85
+    },
+    "notes": null,
+    "overall_score": 0.85,
+    "p95_latency_ms": null,
+    "p99_latency_ms": null,
+    "passed_count": null,
+    "rag_mrr": null,
+    "rag_precision_at_k": null,
+    "rag_recall_at_k": null,
+    "slo_passed": false,
+    "slo_violations": {},
+    "test_count": null
+   }
+  ],
+  "proposed_writes": [
+   {
+    "applied_at": "2026-12-05T05:08:09.277653",
+    "applied_by": "carol",
+    "apply_error": null,
+    "confidence": 0.9,
+    "created_at": "2026-12-05T05:08:08.889929",
+    "current_sql": null,
+    "destructive": [],
+    "id": 1,
+    "parse_error": null,
+    "parse_ok": true,
+    "proposal_id": "pw-e91aa8c25986",
+    "reason": "looks fine",
+    "recommendation_id": "rec-0",
+    "reviewed_at": "2026-12-05T05:08:09.16464",
+    "reviewed_by": "alice",
+    "source": "architect",
+    "sql": "CREATE INDEX idx_qd_name ON qd_scratch (name)",
+    "status": "applied",
+    "target_db": "primary",
+    "title": "index name",
+    "updated_at": "2026-12-05T05:08:09.277653"
+   },
+   {
+    "applied_at": null,
+    "applied_by": null,
+    "apply_error": null,
+    "confidence": null,
+    "created_at": "2026-12-05T05:08:08.919181",
+    "current_sql": "CREATE TABLE qd_scratch (id int)",
+    "destructive": [
+     "DROP TABLE"
+    ],
+    "id": 2,
+    "parse_error": null,
+    "parse_ok": true,
+    "proposal_id": "pw-9fa718bb6563",
+    "reason": "too risky",
+    "recommendation_id": null,
+    "reviewed_at": "2026-12-05T05:08:09.416402",
+    "reviewed_by": "alice",
+    "source": "manual",
+    "sql": "DROP TABLE qd_scratch",
+    "status": "rejected",
+    "target_db": "primary",
+    "title": "drop it",
+    "updated_at": "2026-12-05T05:08:09.416402"
+   },
+   {
+    "applied_at": null,
+    "applied_by": null,
+    "apply_error": null,
+    "confidence": null,
+    "created_at": "2026-12-05T05:08:08.980541",
+    "current_sql": null,
+    "destructive": [],
+    "id": 3,
+    "parse_error": "parse error: syntax error at or near \"SELEC\", at index 0",
+    "parse_ok": false,
+    "proposal_id": "pw-b52cc82e2c92",
+    "reason": null,
+    "recommendation_id": null,
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "source": "manual",
+    "sql": "SELEC 1",
+    "status": "pending",
+    "target_db": "primary",
+    "title": "typo",
+    "updated_at": "2026-12-05T05:08:08.980541"
+   },
+   {
+    "applied_at": "2026-12-05T05:08:09.61849",
+    "applied_by": "carol",
+    "apply_error": "(psycopg2.errors.UndefinedTable) relation \"qd_does_not_exist\" does not exist",
+    "confidence": null,
+    "created_at": "2026-12-05T05:08:09.012504",
+    "current_sql": null,
+    "destructive": [],
+    "id": 4,
+    "parse_error": null,
+    "parse_ok": true,
+    "proposal_id": "pw-ff244107e6cc",
+    "reason": null,
+    "recommendation_id": null,
+    "reviewed_at": "2026-12-05T05:08:09.518231",
+    "reviewed_by": "alice",
+    "source": "manual",
+    "sql": "SELECT * FROM qd_does_not_exist",
+    "status": "failed",
+    "target_db": "primary",
+    "title": "will fail at run time",
+    "updated_at": "2026-12-05T05:08:09.61849"
+   },
+   {
+    "applied_at": null,
+    "applied_by": null,
+    "apply_error": null,
+    "confidence": 0.1235,
+    "created_at": "2026-12-05T05:08:09.04038",
+    "current_sql": null,
+    "destructive": [
+     "DELETE without WHERE (deletes every row)"
+    ],
+    "id": 5,
+    "parse_error": null,
+    "parse_ok": true,
+    "proposal_id": "pw-cbeaf1446589",
+    "reason": null,
+    "recommendation_id": null,
+    "reviewed_at": null,
+    "reviewed_by": null,
+    "source": "manual",
+    "sql": "DELETE FROM qd_scratch",
+    "status": "pending",
+    "target_db": "primary",
+    "title": "wipe",
+    "updated_at": "2026-12-05T05:08:09.04038"
+   }
+  ],
+  "recommendations": [
+   {
+    "actual_effects": null,
+    "approved_at": null,
+    "approved_by": null,
+    "confidence_score": 0.4,
+    "config_patch": {
+     "backend": "stub",
+     "mlx": false
+    },
+    "created_at": "2026-12-05T05:08:08.700865",
+    "eval_result_ids": null,
+    "expected_cost_reduction_percent": null,
+    "expected_effects": {},
+    "expected_latency_improvement_percent": null,
+    "id": 1,
+    "implementation_notes": null,
+    "implemented_at": null,
+    "implemented_by": null,
+    "migration_sql": "EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM users WHERE id = 584;",
+    "model_name": "stub-architect",
+    "model_version": "0.1.0",
+    "priority": "medium",
+    "rationale": "Stub heuristic: highest impact_score query should be EXPLAINed before index changes.",
+    "recommendation_id": "rec-0",
+    "recommendation_timestamp": "2026-03-04T05:06:07.890123",
+    "recommendation_type": "query_rewrite",
+    "risk_level": "low",
+    "risk_notes": null,
+    "rollback_sql": "-- stub: no-op",
+    "status": "pending",
+    "title": "Explain high-impact query (SELECT)",
+    "updated_at": "2026-12-05T05:08:08.700865",
+    "workload_snapshot_ids": null
+   },
+   {
+    "actual_effects": null,
+    "approved_at": null,
+    "approved_by": null,
+    "confidence_score": 0.4,
+    "config_patch": {
+     "backend": "stub",
+     "mlx": false
+    },
+    "created_at": "2026-12-05T05:08:08.730534",
+    "eval_result_ids": null,
+    "expected_cost_reduction_percent": null,
+    "expected_effects": {},
+    "expected_latency_improvement_percent": null,
+    "id": 2,
+    "implementation_notes": null,
+    "implemented_at": null,
+    "implemented_by": null,
+    "migration_sql": "EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM users WHERE id = 584;",
+    "model_name": "stub-architect",
+    "model_version": "0.1.0",
+    "priority": "medium",
+    "rationale": "Stub heuristic: highest impact_score query should be EXPLAINed before index changes.",
+    "recommendation_id": "rec-1",
+    "recommendation_timestamp": "2026-03-04T05:06:07.890123",
+    "recommendation_type": "query_rewrite",
+    "risk_level": "low",
+    "risk_notes": null,
+    "rollback_sql": "-- stub: no-op",
+    "status": "pending",
+    "title": "Explain high-impact query (SELECT)",
+    "updated_at": "2026-12-05T05:08:08.730534",
+    "workload_snapshot_ids": null
+   },
+   {
+    "actual_effects": null,
+    "approved_at": null,
+    "approved_by": null,
+    "confidence_score": 0.4,
+    "config_patch": {
+     "backend": "stub",
+     "mlx": false
+    },
+    "created_at": "2026-12-05T05:08:08.762304",
+    "eval_result_ids": null,
+    "expected_cost_reduction_percent": null,
+    "expected_effects": {},
+    "expected_latency_improvement_percent": null,
+    "id": 3,
+    "implementation_notes": null,
+    "implemented_at": null,
+    "implemented_by": null,
+    "migration_sql": "SELECT version();",
+    "model_name": "stub-architect",
+    "model_version": "0.1.0",
+    "priority": "medium",
+    "rationale": "No workload snapshots available; emit a no-op health SQL for CI loop.",
+    "recommendation_id": "rec-2",
+    "recommendation_timestamp": "2026-03-04T05:06:07.890123",
+    "recommendation_type": "config_tuning",
+    "risk_level": "low",
+    "risk_notes": null,
+    "rollback_sql": "-- stub: no-op",
+    "status": "pending",
+    "title": "Stub health check",
+    "updated_at": "2026-12-05T05:08:08.762304",
+    "workload_snapshot_ids": null
+   }
+  ],
+  "review_audit": [
+   {
+    "action": "propose",
+    "actor": "architect",
+    "details": {
+     "confidence": 0.9,
+     "destructive": [],
+     "parse_error": null,
+     "parse_ok": true,
+     "statement_types": [
+      "IndexStmt"
+     ]
+    },
+    "id": 1,
+    "proposal_id": "pw-e91aa8c25986",
+    "reason": null,
+    "ts": "2026-12-05T05:08:08.889929"
+   },
+   {
+    "action": "propose",
+    "actor": "bob",
+    "details": {
+     "confidence": null,
+     "destructive": [
+      "DROP TABLE"
+     ],
+     "parse_error": null,
+     "parse_ok": true,
+     "statement_types": [
+      "DropStmt"
+     ]
+    },
+    "id": 2,
+    "proposal_id": "pw-9fa718bb6563",
+    "reason": null,
+    "ts": "2026-12-05T05:08:08.919181"
+   },
+   {
+    "action": "propose",
+    "actor": "manual",
+    "details": {
+     "confidence": null,
+     "destructive": [],
+     "parse_error": "parse error: syntax error at or near \"SELEC\", at index 0",
+     "parse_ok": false,
+     "statement_types": []
+    },
+    "id": 3,
+    "proposal_id": "pw-b52cc82e2c92",
+    "reason": null,
+    "ts": "2026-12-05T05:08:08.980541"
+   },
+   {
+    "action": "propose",
+    "actor": "manual",
+    "details": {
+     "confidence": null,
+     "destructive": [],
+     "parse_error": null,
+     "parse_ok": true,
+     "statement_types": [
+      "SelectStmt"
+     ]
+    },
+    "id": 4,
+    "proposal_id": "pw-ff244107e6cc",
+    "reason": null,
+    "ts": "2026-12-05T05:08:09.012504"
+   },
+   {
+    "action": "propose",
+    "actor": "manual",
+    "details": {
+     "confidence": 0.123456,
+     "destructive": [
+      "DELETE without WHERE (deletes every row)"
+     ],
+     "parse_error": null,
+     "parse_ok": true,
+     "statement_types": [
+      "DeleteStmt"
+     ]
+    },
+    "id": 5,
+    "proposal_id": "pw-cbeaf1446589",
+    "reason": null,
+    "ts": "2026-12-05T05:08:09.04038"
+   },
+   {
+    "action": "apply_blocked",
+    "actor": "carol",
+    "details": {
+     "confirm": true,
+     "review_mode": true,
+     "status": "pending"
+    },
+    "id": 6,
+    "proposal_id": "pw-e91aa8c25986",
+    "reason": "review mode is on and pw-e91aa8c25986 is pending, not approved",
+    "ts": "2026-12-05T05:08:09.101939"
+   },
+   {
+    "action": "approve",
+    "actor": "alice",
+    "details": {
+     "from": "pending",
+     "to": "approved"
+    },
+    "id": 7,
+    "proposal_id": "pw-e91aa8c25986",
+    "reason": "looks fine",
+    "ts": "2026-12-05T05:08:09.16464"
+   },
+   {
+    "action": "apply_blocked",
+    "actor": "carol",
+    "details": {
+     "confirm": false,
+     "review_mode": true,
+     "status": "approved"
+    },
+    "id": 8,
+    "proposal_id": "pw-e91aa8c25986",
+    "reason": "apply requires explicit confirmation",
+    "ts": "2026-12-05T05:08:09.228509"
+   },
+   {
+    "action": "apply",
+    "actor": "carol",
+    "details": {
+     "destructive": [],
+     "from": "approved",
+     "review_mode": true
+    },
+    "id": 9,
+    "proposal_id": "pw-e91aa8c25986",
+    "reason": null,
+    "ts": "2026-12-05T05:08:09.277653"
+   },
+   {
+    "action": "apply_blocked",
+    "actor": "carol",
+    "details": {
+     "confirm": true,
+     "review_mode": true,
+     "status": "applied"
+    },
+    "id": 10,
+    "proposal_id": "pw-e91aa8c25986",
+    "reason": "review mode is on and pw-e91aa8c25986 is applied, not approved",
+    "ts": "2026-12-05T05:08:09.355253"
+   },
+   {
+    "action": "reject",
+    "actor": "alice",
+    "details": {
+     "from": "pending",
+     "to": "rejected"
+    },
+    "id": 11,
+    "proposal_id": "pw-9fa718bb6563",
+    "reason": "too risky",
+    "ts": "2026-12-05T05:08:09.416402"
+   },
+   {
+    "action": "approve",
+    "actor": "alice",
+    "details": {
+     "from": "pending",
+     "to": "approved"
+    },
+    "id": 12,
+    "proposal_id": "pw-ff244107e6cc",
+    "reason": null,
+    "ts": "2026-12-05T05:08:09.518231"
+   },
+   {
+    "action": "apply_failed",
+    "actor": "carol",
+    "details": {
+     "destructive": [],
+     "from": "approved",
+     "review_mode": true
+    },
+    "id": 13,
+    "proposal_id": "pw-ff244107e6cc",
+    "reason": "(psycopg2.errors.UndefinedTable) relation \"qd_does_not_exist\" does not exist",
+    "ts": "2026-12-05T05:08:09.61849"
+   },
+   {
+    "action": "apply_blocked",
+    "actor": "dave",
+    "details": {
+     "confirm": true,
+     "review_mode": true,
+     "status": "pending"
+    },
+    "id": 14,
+    "proposal_id": "pw-cbeaf1446589",
+    "reason": "review mode is on and pw-cbeaf1446589 is pending, not approved",
+    "ts": "2026-12-05T05:08:09.667097"
+   }
+  ],
+  "stat_snapshots": [
+   {
+    "calls": 100,
+    "captured_at": "2026-01-10T00:00:00",
+    "created_at": "2026-12-05T05:08:09.77373",
+    "dbid": 5,
+    "id": 6,
+    "max_exec_time_ms": 20,
+    "mean_exec_time_ms": 2.505,
+    "min_exec_time_ms": 0.5,
+    "query": "SELECT * FROM users WHERE id = $1",
+    "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+    "query_type": "SELECT",
+    "queryid": 11,
+    "rows": 100,
+    "shared_blks_hit": 900,
+    "shared_blks_read": 100,
+    "stddev_exec_time_ms": 1.25,
+    "total_exec_time_ms": 250.5,
+    "userid": 10
+   }
+  ],
+  "workload_snapshots": [
+   {
+    "avg_buffer_hits": null,
+    "avg_buffer_misses": null,
+    "avg_execution_time_ms": 12.345,
+    "avg_rows_returned": 25.47,
+    "avg_rows_scanned": 267.8,
+    "created_at": "2026-12-05T05:08:08.51448",
+    "error_count": 2,
+    "error_rate": 0.1333,
+    "example_query": "SELECT * FROM users WHERE id = 584",
+    "execution_count": 999,
+    "id": 1,
+    "impact_score": 5555.5,
+    "max_latency_ms": 94.065,
+    "min_latency_ms": 8.186,
+    "p50_latency_ms": 51.633,
+    "p95_latency_ms": 77.7,
+    "p99_latency_ms": 94.065,
+    "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+    "query_source": "application",
+    "query_type": "SELECT",
+    "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+    "total_execution_time_ms": 796.908,
+    "window_end": "2025-05-01T12:57:29",
+    "window_start": "2025-05-01T12:27:29"
+   },
+   {
+    "avg_buffer_hits": null,
+    "avg_buffer_misses": null,
+    "avg_execution_time_ms": 48.593,
+    "avg_rows_returned": 21.0,
+    "avg_rows_scanned": 244.14,
+    "created_at": "2026-12-05T05:08:08.545337",
+    "error_count": 0,
+    "error_rate": 0.0,
+    "example_query": "UPDATE t SET a = 921 WHERE b = 1",
+    "execution_count": 7,
+    "id": 2,
+    "impact_score": 340.149,
+    "max_latency_ms": 91.002,
+    "min_latency_ms": 15.886,
+    "p50_latency_ms": 51.676,
+    "p95_latency_ms": 91.002,
+    "p99_latency_ms": 91.002,
+    "query_fingerprint": "UPDATE T SET A = ? WHERE B = ?",
+    "query_source": "application",
+    "query_type": "UPDATE",
+    "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+    "total_execution_time_ms": 340.149,
+    "window_end": "2025-05-01T12:57:29",
+    "window_start": "2025-05-01T12:27:29"
+   },
+   {
+    "avg_buffer_hits": null,
+    "avg_buffer_misses": null,
+    "avg_execution_time_ms": 54.799,
+    "avg_rows_returned": 25.6,
+    "avg_rows_scanned": 235.8,
+    "created_at": "2026-12-05T05:08:08.575163",
+    "error_count": 0,
+    "error_rate": 0.0,
+    "example_query": "SELECT name FROM orders WHERE total > 19",
+    "execution_count": 5,
+    "id": 3,
+    "impact_score": 273.997,
+    "max_latency_ms": 87.281,
+    "min_latency_ms": 17.235,
+    "p50_latency_ms": 56.03,
+    "p95_latency_ms": 87.281,
+    "p99_latency_ms": 87.281,
+    "query_fingerprint": "SELECT NAME FROM ORDERS WHERE TOTAL > ?",
+    "query_source": "application",
+    "query_type": "SELECT",
+    "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+    "total_execution_time_ms": 273.997,
+    "window_end": "2025-05-01T12:57:29",
+    "window_start": "2025-05-01T12:27:29"
+   },
+   {
+    "avg_buffer_hits": null,
+    "avg_buffer_misses": null,
+    "avg_execution_time_ms": 69.207,
+    "avg_rows_returned": 23.0,
+    "avg_rows_scanned": 365.5,
+    "created_at": "2026-12-05T05:08:08.605718",
+    "error_count": 0,
+    "error_rate": 0.0,
+    "example_query": "INSERT INTO log (m) VALUES (463)",
+    "execution_count": 2,
+    "id": 4,
+    "impact_score": 138.414,
+    "max_latency_ms": 87.598,
+    "min_latency_ms": 50.816,
+    "p50_latency_ms": 87.598,
+    "p95_latency_ms": 87.598,
+    "p99_latency_ms": 87.598,
+    "query_fingerprint": "INSERT INTO LOG (M) VALUES (?)",
+    "query_source": "application",
+    "query_type": "INSERT",
+    "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+    "total_execution_time_ms": 138.414,
+    "window_end": "2025-05-01T12:57:29",
+    "window_start": "2025-05-01T12:27:29"
+   }
+  ]
+ }
+}
