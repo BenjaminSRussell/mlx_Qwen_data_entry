@@ -57,7 +57,7 @@ jobs:
       - name: libclang for bindgen (pg_query)
         if: runner.os == 'Windows'
         shell: bash
-        run: echo 'LIBCLANG_PATH=C:\Program Files\LLVMin' >> "$GITHUB_ENV"
+        run: echo 'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> "$GITHUB_ENV"
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Unit, parity (golden vs original Python) and CLI e2e tests
