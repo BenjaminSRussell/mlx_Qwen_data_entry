@@ -147,7 +147,7 @@ def main():
     tmp = Path(tempfile.mkdtemp())
     out = {}
     out["fingerprints"] = fingerprints()
-    (HERE / "pg.log").write_bytes(PG_LOG.encode("utf-8"))
+    (HERE / "pg_log.txt").write_bytes(PG_LOG.encode("utf-8"))
     (HERE / "app.jsonl").write_bytes(JSON_LOG.encode("utf-8"))
     (HERE / "vec.jsonl").write_bytes(VEC_LOG.encode("utf-8"))
     out["parsed"] = parse_all(tmp)

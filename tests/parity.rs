@@ -109,7 +109,7 @@ fn fingerprints_match_python() {
 fn parsers_match_python() {
     let exp = expected();
     for (name, file, st, fmt) in [
-        ("pg", "pg.log", "postgres_logs", "text"),
+        ("pg", "pg_log.txt", "postgres_logs", "text"),
         ("json", "app.jsonl", "application_logs", "json"),
         ("vec", "vec.jsonl", "vector_logs", "json"),
     ] {
