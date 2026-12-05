@@ -2,6 +2,28 @@
 
 AI-powered database optimization system using Qwen language models on Apple MLX to analyze production workloads and recommend performance improvements.
 
+## Rust tooling (`qwendba`)
+
+The pure, deterministic logic is ported to Rust (`cargo build --release` -> `target/release/qwendba`):
+log parsing (Postgres text/JSON, application JSON, vector DB), query fingerprinting, workload aggregation,
+prompt building, RAG (MRR, precision@k, recall@k) and SLO evaluation, and the stub architect.
+
+```bash
+qwendba fingerprint "SELECT * FROM t WHERE id = 1"
+qwendba profile --log examples/sample_postgres_log.txt --min-query-count 1 > snaps.json
+qwendba prompt --snapshots snaps.json            # the analysis prompt (add --system for the system prompt)
+qwendba recommend --snapshots snaps.json         # stub architect: reviewable EXPLAIN for the top query
+qwendba eval-rag --dataset examples/sample_rag_dataset.json
+qwendba eval-slo --avg-p95 100 --avg-p99 200     # exit 1 when the SLO is violated
+```
+
+Parity with the Python is checked against golden fixtures made by running the original code
+(`PYTHONUTF8=1 python tests/golden/gen_golden.py`, needs only `pydantic`); floats must match bit for bit.
+
+Still Python (needs Postgres, `pglast`, SQLAlchemy or MLX with real Qwen weights): `common/` config and DB,
+`profiler/profiler.py` and `pg_stat_statements.py`, `review/` (SQL checks via `libpg_query`, the review queue),
+`architect/` model, store and factory, and the CLI.
+
 ## Overview
 
 Qwen-DBA analyzes database query logs and uses AI to generate optimization recommendations. This is Phase 1 (human-in-the-loop): the system profiles workloads, evaluates performance, and generates recommendations that engineers review and implement manually.

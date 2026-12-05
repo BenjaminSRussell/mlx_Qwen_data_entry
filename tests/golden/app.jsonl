@@ -1,0 +1,8 @@
+{"timestamp": "2025-02-01T10:00:00.000Z", "query": "SELECT 1", "duration_ms": 12.5, "rows_returned": 3, "rows_scanned": 100, "success": true, "database": "d", "user": "u"}
+{"time": "2025-02-01 10:00:01", "query": "SELECT 2", "latency_ms": 7}
+{"ts": "2025-02-01T10:00:02", "query": "SELECT 3", "duration_ms": "3.5", "success": false, "error": "boom"}
+not json
+
+{"timestamp": "2025-02-01T10:00:03", "duration_ms": 1}
+{"timestamp": "2025-02-01T10:00:04", "query": "SELECT 4", "duration_ms": 1, "rows_returned": "5", "success": "no"}
+{"timestamp": "2025-02-01T10:00:05", "query": "SELECT 5", "duration_ms": 0, "latency_ms": 9}
