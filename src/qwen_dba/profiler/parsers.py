@@ -1,12 +1,49 @@
-"""Log parsers for different data sources."""
+"""Log parsers emit naive UTC timestamps to match workload snapshots.
+
+Zone-free values are treated as UTC. US abbreviations use fixed offsets;
+use numeric offsets for unambiguous input. Numeric epochs with 12 or more
+digits are interpreted as milliseconds, shorter ones as seconds.
+"""
 
 import re
 import json
-from datetime import datetime
+import logging
+from datetime import datetime, timezone
 from typing import Iterator, Optional, Dict, Any
 from pathlib import Path
 
 from ..common.models import QueryLog, QuerySource
+
+
+logger = logging.getLogger(__name__)
+
+_PG_OFFSETS = {
+    "UTC": "+00:00", "GMT": "+00:00",
+    "EST": "-05:00", "EDT": "-04:00", "CST": "-06:00", "CDT": "-05:00",
+    "MST": "-07:00", "MDT": "-06:00", "PST": "-08:00", "PDT": "-07:00",
+}
+
+
+class InvalidTimestamp(ValueError):
+    pass
+
+
+def _utc_timestamp(value: Any) -> datetime:
+    """Return naive UTC for snapshot windows. Offset-free input is already UTC."""
+    try:
+        if isinstance(value, str):
+            dt = datetime.fromisoformat(value[:-1] + '+00:00' if value.endswith('Z') else value)
+        elif isinstance(value, (int, float)) and not isinstance(value, bool):
+            # Contemporary epoch milliseconds have 12 or more digits.
+            seconds = value / 1000 if abs(value) >= 100_000_000_000 else value
+            dt = datetime.fromtimestamp(seconds, timezone.utc)
+        else:
+            raise ValueError
+        if dt.tzinfo is None:
+            return dt
+        return dt.astimezone(timezone.utc).replace(tzinfo=None)
+    except (ValueError, OverflowError, OSError) as exc:
+        raise InvalidTimestamp("missing or invalid timestamp") from exc
 
 
 class LogParser:
@@ -67,13 +104,16 @@ class PostgresLogParser(LogParser):
                 continue
 
             try:
-                timestamp = datetime.strptime(
-                    m.group('timestamp'),
-                    '%Y-%m-%d %H:%M:%S.%f'
-                )
-                # Preserve timezone label on the model via notes if available;
-                # QueryLog may not have tz field — attach in query metadata by prefix.
                 tz = m.group('tz')
+                offset = _PG_OFFSETS.get(tz.upper(), tz)
+                if re.fullmatch(r'[+-][0-9]{2}', offset):
+                    offset += ':00'
+                elif re.fullmatch(r'[+-][0-9]{4}', offset):
+                    offset = offset[:3] + ':' + offset[3:]
+                if not re.fullmatch(r'[+-](?:[01][0-9]|2[0-3]):[0-5][0-9]', offset):
+                    logger.warning("Skipping PostgreSQL entry with unknown timezone %s", tz)
+                    continue
+                timestamp = _utc_timestamp(m.group('timestamp') + offset)
                 duration_ms = float(dm.group('duration'))
                 query = (dm.group('statement') or '').strip()
                 if not query:
@@ -91,6 +131,8 @@ class PostgresLogParser(LogParser):
                     success=True,
                     source=self.source
                 )
+            except InvalidTimestamp as exc:
+                logger.warning("Skipping PostgreSQL entry: %s", exc)
             except Exception as e:
                 print(f"Error parsing log entry: {e}")
                 continue
@@ -121,6 +163,8 @@ class JSONLogParser(LogParser):
                 except json.JSONDecodeError as e:
                     print(f"Error parsing JSON at line {line_num}: {e}")
                     continue
+                except InvalidTimestamp as exc:
+                    logger.warning("Skipping application entry: %s", exc)
                 except Exception as e:
                     print(f"Error processing entry at line {line_num}: {e}")
                     continue
@@ -128,19 +172,9 @@ class JSONLogParser(LogParser):
     def _parse_entry(self, entry: Dict[str, Any]) -> QueryLog:
         """Parse a single JSON log entry."""
         # Flexible field mapping - adjust based on your log format
-        timestamp_str = entry.get('timestamp') or entry.get('time') or entry.get('ts')
-        if isinstance(timestamp_str, str):
-            # Try multiple timestamp formats
-            for fmt in ['%Y-%m-%dT%H:%M:%S.%fZ', '%Y-%m-%d %H:%M:%S', '%Y-%m-%dT%H:%M:%S']:
-                try:
-                    timestamp = datetime.strptime(timestamp_str, fmt)
-                    break
-                except ValueError:
-                    continue
-            else:
-                timestamp = datetime.utcnow()
-        else:
-            timestamp = datetime.utcnow()
+        value = next((entry[key] for key in ('timestamp', 'time', 'ts')
+                      if entry.get(key) is not None), None)
+        timestamp = _utc_timestamp(value)
 
         return QueryLog(
             timestamp=timestamp,
@@ -178,12 +212,7 @@ class VectorDBLogParser(LogParser):
                 try:
                     entry = json.loads(line)
 
-                    # Extract timestamp
-                    timestamp_str = entry.get('timestamp')
-                    if timestamp_str:
-                        timestamp = datetime.fromisoformat(timestamp_str.replace('Z', '+00:00'))
-                    else:
-                        timestamp = datetime.utcnow()
+                    timestamp = _utc_timestamp(entry.get('timestamp'))
 
                     # Vector search queries are represented as JSON
                     query = json.dumps({
@@ -204,6 +233,8 @@ class VectorDBLogParser(LogParser):
                         source=self.source
                     )
 
+                except InvalidTimestamp as exc:
+                    logger.warning("Skipping vector DB entry: %s", exc)
                 except Exception as e:
                     print(f"Error parsing vector DB log entry: {e}")
                     continue
