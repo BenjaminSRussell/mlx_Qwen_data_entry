@@ -173,7 +173,7 @@ class JSONLogParser(LogParser):
         """Parse a single JSON log entry."""
         # Flexible field mapping - adjust based on your log format
         value = next((entry[key] for key in ('timestamp', 'time', 'ts')
-                      if entry.get(key) is not None), None)
+                      if entry.get(key) not in (None, "")), None)
         timestamp = _utc_timestamp(value)
 
         return QueryLog(

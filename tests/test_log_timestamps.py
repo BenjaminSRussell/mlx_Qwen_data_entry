@@ -47,3 +47,10 @@ def test_bad_timestamps_are_skipped(tmp_path, caplog):
     assert not parse(JSONLogParser(), tmp_path / "app", '{"time":"bad"}')
     assert not parse(VectorDBLogParser(), tmp_path / "vec", '{}')
     assert len(caplog.records) == 3
+
+
+@pytest.mark.parametrize("value", [None, ""])
+def test_empty_timestamp_falls_back_to_time(tmp_path, value):
+    entry = {"timestamp": value, "time": "2025-01-01 12:00:00", "query": "SELECT 1"}
+    row, = parse(JSONLogParser(), tmp_path / "app", json.dumps(entry))
+    assert row.timestamp == datetime(2025, 1, 1, 12)
