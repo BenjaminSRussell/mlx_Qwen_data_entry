@@ -878,3 +878,109 @@ fn data_matches_the_python_sqlalchemy_layer() {
         );
     }
 }
+
+/// A second reviewer's apply, or reject, of the same proposal while the first apply is between its
+/// check and its write. The race is staged from inside the target factory, which runs after the
+/// first apply has checked the proposal. Before the claim existed, the nested apply ran the write too.
+#[test]
+fn concurrent_apply_of_the_same_proposal_writes_once() {
+    let Some((_g, db)) = fresh() else { return };
+    db.batch("DROP TABLE IF EXISTS qd_race; CREATE TABLE qd_race (a int)")
+        .unwrap();
+    let q = queue(db, true);
+    let p = q
+        .propose(
+            "INSERT INTO qd_race VALUES (1)",
+            "race",
+            &ProposeArgs::default(),
+        )
+        .unwrap();
+    q.approve(&p.proposal_id, "ben", None).unwrap();
+    let url = url().unwrap();
+    let pid = p.proposal_id.clone();
+    let raced = std::cell::Cell::new(false);
+    let url_for_factory = url.clone();
+    let q_target = ReviewQueue {
+        db: Db::connect(&url).unwrap(),
+        target: Some(Box::new(move |_| {
+            if !raced.replace(true) {
+                let second = ReviewQueue {
+                    db: Db::connect(&url_for_factory).unwrap(),
+                    target: Some(Box::new({
+                        let u = url_for_factory.clone();
+                        move |_| Db::connect(&u)
+                    })),
+                    review_mode: true,
+                };
+                let err = second.apply(&pid, "other", true);
+                assert!(
+                    err.is_err(),
+                    "a second apply of an approved proposal must be refused"
+                );
+            }
+            Db::connect(&url_for_factory)
+        })),
+        review_mode: true,
+    };
+    let applied = q_target.apply(&p.proposal_id, "ben", true).unwrap();
+    assert_eq!(applied.status, "applied");
+    assert_eq!(applied.applied_by.as_deref(), Some("ben"));
+    assert_eq!(
+        Db::connect(&url)
+            .unwrap()
+            .query("SELECT COUNT(*) FROM qd_race", &[])
+            .unwrap()[0]
+            .get::<_, i64>(0),
+        1,
+        "the write ran once"
+    );
+}
+
+#[test]
+fn reject_cannot_overwrite_an_apply_in_progress() {
+    let Some((_g, db)) = fresh() else { return };
+    db.batch("DROP TABLE IF EXISTS qd_race2; CREATE TABLE qd_race2 (a int)")
+        .unwrap();
+    let url = url().unwrap();
+    let p = queue(db, true)
+        .propose(
+            "INSERT INTO qd_race2 VALUES (2)",
+            "race2",
+            &ProposeArgs::default(),
+        )
+        .unwrap();
+    let q_setup = queue(Db::connect(&url).unwrap(), true);
+    q_setup.approve(&p.proposal_id, "ben", None).unwrap();
+    let raced = std::cell::Cell::new(false);
+    let pid = p.proposal_id.clone();
+    let url_for_factory = url.clone();
+    let q_target = ReviewQueue {
+        db: Db::connect(&url).unwrap(),
+        target: Some(Box::new(move |_| {
+            if !raced.replace(true) {
+                let rejecter = ReviewQueue {
+                    db: Db::connect(&url_for_factory).unwrap(),
+                    target: None,
+                    review_mode: true,
+                };
+                let err = rejecter.reject(&pid, "other", "changed my mind");
+                assert!(
+                    err.is_err(),
+                    "reject must not overwrite an apply in progress"
+                );
+            }
+            Db::connect(&url_for_factory)
+        })),
+        review_mode: true,
+    };
+    let applied = q_target.apply(&p.proposal_id, "ben", true).unwrap();
+    assert_eq!(applied.status, "applied");
+    assert_eq!(
+        Db::connect(&url)
+            .unwrap()
+            .query("SELECT COUNT(*) FROM qd_race2", &[])
+            .unwrap()[0]
+            .get::<_, i64>(0),
+        1
+    );
+}
