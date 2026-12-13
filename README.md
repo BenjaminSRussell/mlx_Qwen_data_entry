@@ -2,6 +2,42 @@
 
 AI-powered database optimization system using Qwen language models on Apple MLX to analyze production workloads and recommend performance improvements.
 
+## Rust tooling (`qwendba`)
+
+The pure, deterministic logic is ported to Rust (`cargo build --release` -> `target/release/qwendba`):
+log parsing (Postgres text/JSON, application JSON, vector DB), query fingerprinting, workload aggregation,
+prompt building, RAG (MRR, precision@k, recall@k) and SLO evaluation, and the stub architect.
+
+```bash
+qwendba fingerprint "SELECT * FROM t WHERE id = 1"
+qwendba profile --log examples/sample_postgres_log.txt --min-query-count 1 > snaps.json
+qwendba prompt --snapshots snaps.json            # the analysis prompt (add --system for the system prompt)
+qwendba recommend --snapshots snaps.json         # stub architect: reviewable EXPLAIN for the top query
+qwendba eval-rag --dataset examples/sample_rag_dataset.json
+qwendba eval-slo --avg-p95 100 --avg-p99 200     # exit 1 when the SLO is violated
+```
+
+Parity with the Python is checked against golden fixtures made by running the original code
+(`PYTHONUTF8=1 python tests/golden/gen_golden.py`, needs only `pydantic`); floats must match bit for bit.
+
+The Postgres layer is Rust too: `libpg_query` via the `pg_query` crate replaces `pglast` (same parser, identical
+statement types and fingerprints), `tokio-postgres` replaces SQLAlchemy/psycopg2, and the models are plain structs
+plus SQL (`db.rs`, `store.rs`, `review.rs`, `pgss.rs`, `profiler.rs`).
+
+```bash
+export QWEN_DBA_DATABASE_URL=postgresql://qwen:qwen@localhost:5432/qwen_dba_test
+qwendba init-db
+qwendba review propose --file examples/review/proposed_query.sql ...   # parse gate, diff, destructive flags
+qwendba review list --status pending | show | approve | reject | apply | audit
+qwendba stats capture | list | export-csv                              # pg_stat_statements snapshots
+```
+
+Postgres tests need a database (`QWEN_DBA_TEST_DATABASE_URL`, e.g. `docker run postgres:16`); they skip without one.
+`tests/golden/gen_golden_db.py` replays the same operations through the Python SQLAlchemy code and the Rust tests
+require identical rows, audit log and CSV exports.
+
+Still Python: only the MLX/Qwen model layer (`architect/` model and factory), which needs Apple's framework and real weights.
+
 ## Overview
 
 Qwen-DBA analyzes database query logs and uses AI to generate optimization recommendations. This is Phase 1 (human-in-the-loop): the system profiles workloads, evaluates performance, and generates recommendations that engineers review and implement manually.

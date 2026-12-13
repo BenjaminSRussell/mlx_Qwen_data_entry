@@ -1,0 +1,9 @@
+## Task
+
+Analyze the workload data and evaluation results above. Identify the single most impactful optimization opportunity.
+
+Provide ONE recommendation in the JSON format specified in your system prompt.
+
+Focus on changes that will have the highest impact on performance with acceptable risk.
+
+Return ONLY the JSON object, no additional text.

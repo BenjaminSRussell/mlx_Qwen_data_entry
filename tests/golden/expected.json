@@ -1,0 +1,3159 @@
+{
+ "fingerprints": [
+  {
+   "flags": {},
+   "sql": "SELECT * FROM users WHERE id = 42",
+   "fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+   "hash": "1a28ec2d7c90a199",
+   "type": "SELECT",
+   "tables": [
+    "users"
+   ]
+  },
+  {
+   "flags": {},
+   "sql": "select  a,b\nFROM   t1  WHERE x IN (1,2,3) AND y = 'it''s'",
+   "fingerprint": "SELECT A,B FROM T1 WHERE X IN (?) AND Y = ?",
+   "hash": "5647949d12e3112d",
+   "type": "SELECT",
+   "tables": [
+    "t1"
+   ]
+  },
+  {
+   "flags": {},
+   "sql": "SELECT \"Users\".id, 1.5 FROM \"Users\" WHERE name = 'x'",
+   "fingerprint": "SELECT \"USERS\".ID, ? FROM \"USERS\" WHERE NAME = ?",
+   "hash": "2c214ebf1c5b1b2d",
+   "type": "SELECT",
+   "tables": [
+    "Users"
+   ]
+  },
+  {
+   "flags": {},
+   "sql": "INSERT INTO orders (a, b) VALUES (1, 'x'), (2, 'y'), (3, 'z')",
+   "fingerprint": "INSERT INTO ORDERS (A, B) VALUES (?), (?), (?)",
+   "hash": "bf693fa92f35d461",
+   "type": "INSERT",
+   "tables": [
+    "orders"
+   ]
+  },
+  {
+   "flags": {},
+   "sql": "UPDATE accounts SET balance = balance - 10.50 WHERE id = 7;",
+   "fingerprint": "UPDATE ACCOUNTS SET BALANCE = BALANCE - ? WHERE ID = ?;",
+   "hash": "5cb6a322d470cc9d",
+   "type": "UPDATE",
+   "tables": [
+    "accounts"
+   ]
+  },
+  {
+   "flags": {},
+   "sql": "DELETE FROM sessions WHERE expires < now() - interval '1 day'",
+   "fingerprint": "DELETE FROM SESSIONS WHERE EXPIRES < NOW(?) - INTERVAL ?",
+   "hash": "c65378bae10e241c",
+   "type": "DELETE",
+   "tables": [
+    "sessions"
+   ]
+  },
+  {
+   "flags": {},
+   "sql": "SELECT EXTRACT(YEAR FROM created_at) FROM events",
+   "fingerprint": "SELECT EXTRACT(YEAR FROM CREATED_AT) FROM EVENTS",
+   "hash": "e83d6ca1ef155426",
+   "type": "SELECT",
+   "tables": [
+    "events"
+   ]
+  },
+  {
+   "flags": {},
+   "sql": "SELECT a FROM s1.t1 JOIN s2.t2 ON t1.id = t2.id LEFT JOIN t3 USING (id)",
+   "fingerprint": "SELECT A FROM S1.T1 JOIN S2.T2 ON T1.ID = T2.ID LEFT JOIN T3 USING (ID)",
+   "hash": "7c6b14878d46c3de",
+   "type": "SELECT",
+   "tables": [
+    "s1.t1",
+    "s2.t2",
+    "t3"
+   ]
+  },
+  {
+   "flags": {},
+   "sql": "WITH c AS (SELECT 1) SELECT * FROM c",
+   "fingerprint": "WITH C AS (SELECT ?) SELECT * FROM C",
+   "hash": "6d159774c47651f6",
+   "type": "WITH",
+   "tables": [
+    "c"
+   ]
+  },
+  {
+   "flags": {},
+   "sql": "EXPLAIN ANALYZE SELECT 1",
+   "fingerprint": "EXPLAIN ANALYZE SELECT ?",
+   "hash": "0a978ee870407386",
+   "type": "OTHER",
+   "tables": []
+  },
+  {
+   "flags": {},
+   "sql": "  \n  SELECT   1e5, 0x1F, -3, +4.5e-3  ",
+   "fingerprint": "SELECT 1E5, 0X1F, -?, +?.5E-?",
+   "hash": "d5e1c77543ebda0e",
+   "type": "SELECT",
+   "tables": []
+  },
+  {
+   "flags": {},
+   "sql": "SELECT * FROM t WHERE a = $1 AND b = $2",
+   "fingerprint": "SELECT * FROM T WHERE A = ? AND B = ?",
+   "hash": "35bc92f7347bad72",
+   "type": "SELECT",
+   "tables": [
+    "t"
+   ]
+  },
+  {
+   "flags": {},
+   "sql": "SELECT * FROM t -- trailing comment\nWHERE z = 1 /* block */",
+   "fingerprint": "SELECT * FROM T -- TRAILING COMMENT WHERE Z = ? /* BLOCK */",
+   "hash": "4e51545b64cd6283",
+   "type": "SELECT",
+   "tables": [
+    "t"
+   ]
+  },
+  {
+   "flags": {},
+   "sql": "SELECT \u00e9\u00e8 FROM caf\u00e9 WHERE n = '\u2603'",
+   "fingerprint": "SELECT \u00c9\u00c8 FROM CAF\u00c9 WHERE N = ?",
+   "hash": "8e4c45a90f682de9",
+   "type": "SELECT",
+   "tables": [
+    "caf\u00e9"
+   ]
+  },
+  {
+   "flags": {},
+   "sql": "",
+   "fingerprint": "",
+   "hash": "e3b0c44298fc1c14",
+   "type": "OTHER",
+   "tables": []
+  },
+  {
+   "flags": {},
+   "sql": "COMMIT",
+   "fingerprint": "COMMIT",
+   "hash": "79663c1d3b43ceaf",
+   "type": "COMMIT",
+   "tables": []
+  },
+  {
+   "flags": {},
+   "sql": "CREATE TABLE t (id int)",
+   "fingerprint": "CREATE TABLE T (ID INT)",
+   "hash": "797fb4bef308ebc6",
+   "type": "CREATE",
+   "tables": []
+  },
+  {
+   "flags": {},
+   "sql": "SELECT * FROM t WHERE x = TRUE AND y IS NULL",
+   "fingerprint": "SELECT * FROM T WHERE X = TRUE AND Y IS NULL",
+   "hash": "6f82aa784451ca84",
+   "type": "SELECT",
+   "tables": [
+    "t"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "SELECT * FROM users WHERE id = 42",
+   "fingerprint": "SELECT * FROM USERS WHERE ID = 42",
+   "hash": "7a5c90be8db31da4",
+   "type": "SELECT",
+   "tables": [
+    "users"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "select  a,b\nFROM   t1  WHERE x IN (1,2,3) AND y = 'it''s'",
+   "fingerprint": "SELECT A,B FROM T1 WHERE X IN (1,2,3) AND Y = 'IT''S'",
+   "hash": "ea376519c571c693",
+   "type": "SELECT",
+   "tables": [
+    "t1"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "SELECT \"Users\".id, 1.5 FROM \"Users\" WHERE name = 'x'",
+   "fingerprint": "SELECT \"USERS\".ID, 1.5 FROM \"USERS\" WHERE NAME = 'X'",
+   "hash": "29d6c90b3fe0547e",
+   "type": "SELECT",
+   "tables": [
+    "Users"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "INSERT INTO orders (a, b) VALUES (1, 'x'), (2, 'y'), (3, 'z')",
+   "fingerprint": "INSERT INTO ORDERS (A, B) VALUES (1, 'X'), (2, 'Y'), (3, 'Z')",
+   "hash": "2200768dfc7130ac",
+   "type": "INSERT",
+   "tables": [
+    "orders"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "UPDATE accounts SET balance = balance - 10.50 WHERE id = 7;",
+   "fingerprint": "UPDATE ACCOUNTS SET BALANCE = BALANCE - 10.50 WHERE ID = 7;",
+   "hash": "de3fd9eb135c71ed",
+   "type": "UPDATE",
+   "tables": [
+    "accounts"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "DELETE FROM sessions WHERE expires < now() - interval '1 day'",
+   "fingerprint": "DELETE FROM SESSIONS WHERE EXPIRES < NOW() - INTERVAL '1 DAY'",
+   "hash": "e9ce2c79442dc836",
+   "type": "DELETE",
+   "tables": [
+    "sessions"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "SELECT EXTRACT(YEAR FROM created_at) FROM events",
+   "fingerprint": "SELECT EXTRACT(YEAR FROM CREATED_AT) FROM EVENTS",
+   "hash": "e83d6ca1ef155426",
+   "type": "SELECT",
+   "tables": [
+    "events"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "SELECT a FROM s1.t1 JOIN s2.t2 ON t1.id = t2.id LEFT JOIN t3 USING (id)",
+   "fingerprint": "SELECT A FROM S1.T1 JOIN S2.T2 ON T1.ID = T2.ID LEFT JOIN T3 USING (ID)",
+   "hash": "7c6b14878d46c3de",
+   "type": "SELECT",
+   "tables": [
+    "s1.t1",
+    "s2.t2",
+    "t3"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "WITH c AS (SELECT 1) SELECT * FROM c",
+   "fingerprint": "WITH C AS (SELECT 1) SELECT * FROM C",
+   "hash": "d5ca6d858b3ef1dc",
+   "type": "WITH",
+   "tables": [
+    "c"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "EXPLAIN ANALYZE SELECT 1",
+   "fingerprint": "EXPLAIN ANALYZE SELECT 1",
+   "hash": "4be449d611d7edf6",
+   "type": "OTHER",
+   "tables": []
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "  \n  SELECT   1e5, 0x1F, -3, +4.5e-3  ",
+   "fingerprint": "SELECT 1E5, 0X1F, -3, +4.5E-3",
+   "hash": "cb2252a56fc854f7",
+   "type": "SELECT",
+   "tables": []
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "SELECT * FROM t WHERE a = $1 AND b = $2",
+   "fingerprint": "SELECT * FROM T WHERE A = $1 AND B = $2",
+   "hash": "a1ef4eb5c40a9141",
+   "type": "SELECT",
+   "tables": [
+    "t"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "SELECT * FROM t -- trailing comment\nWHERE z = 1 /* block */",
+   "fingerprint": "SELECT * FROM T -- TRAILING COMMENT WHERE Z = 1 /* BLOCK */",
+   "hash": "9d20a663d8cba5f4",
+   "type": "SELECT",
+   "tables": [
+    "t"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "SELECT \u00e9\u00e8 FROM caf\u00e9 WHERE n = '\u2603'",
+   "fingerprint": "SELECT \u00c9\u00c8 FROM CAF\u00c9 WHERE N = '\u2603'",
+   "hash": "83515aee1f469d3c",
+   "type": "SELECT",
+   "tables": [
+    "caf\u00e9"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "",
+   "fingerprint": "",
+   "hash": "e3b0c44298fc1c14",
+   "type": "OTHER",
+   "tables": []
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "COMMIT",
+   "fingerprint": "COMMIT",
+   "hash": "79663c1d3b43ceaf",
+   "type": "COMMIT",
+   "tables": []
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "CREATE TABLE t (id int)",
+   "fingerprint": "CREATE TABLE T (ID INT)",
+   "hash": "797fb4bef308ebc6",
+   "type": "CREATE",
+   "tables": []
+  },
+  {
+   "flags": {
+    "normalize_literals": false
+   },
+   "sql": "SELECT * FROM t WHERE x = TRUE AND y IS NULL",
+   "fingerprint": "SELECT * FROM T WHERE X = TRUE AND Y IS NULL",
+   "hash": "6f82aa784451ca84",
+   "type": "SELECT",
+   "tables": [
+    "t"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "SELECT * FROM users WHERE id = 42",
+   "fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+   "hash": "1a28ec2d7c90a199",
+   "type": "SELECT",
+   "tables": [
+    "users"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "select  a,b\nFROM   t1  WHERE x IN (1,2,3) AND y = 'it''s'",
+   "fingerprint": "SELECT  A,B\nFROM   T1  WHERE X IN (?) AND Y = ?",
+   "hash": "72a6794fd3df5c13",
+   "type": "SELECT",
+   "tables": [
+    "t1"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "SELECT \"Users\".id, 1.5 FROM \"Users\" WHERE name = 'x'",
+   "fingerprint": "SELECT \"USERS\".ID, ? FROM \"USERS\" WHERE NAME = ?",
+   "hash": "2c214ebf1c5b1b2d",
+   "type": "SELECT",
+   "tables": [
+    "Users"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "INSERT INTO orders (a, b) VALUES (1, 'x'), (2, 'y'), (3, 'z')",
+   "fingerprint": "INSERT INTO ORDERS (A, B) VALUES (?), (?), (?)",
+   "hash": "bf693fa92f35d461",
+   "type": "INSERT",
+   "tables": [
+    "orders"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "UPDATE accounts SET balance = balance - 10.50 WHERE id = 7;",
+   "fingerprint": "UPDATE ACCOUNTS SET BALANCE = BALANCE - ? WHERE ID = ?;",
+   "hash": "5cb6a322d470cc9d",
+   "type": "UPDATE",
+   "tables": [
+    "accounts"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "DELETE FROM sessions WHERE expires < now() - interval '1 day'",
+   "fingerprint": "DELETE FROM SESSIONS WHERE EXPIRES < NOW(?) - INTERVAL ?",
+   "hash": "c65378bae10e241c",
+   "type": "DELETE",
+   "tables": [
+    "sessions"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "SELECT EXTRACT(YEAR FROM created_at) FROM events",
+   "fingerprint": "SELECT EXTRACT(YEAR FROM CREATED_AT) FROM EVENTS",
+   "hash": "e83d6ca1ef155426",
+   "type": "SELECT",
+   "tables": [
+    "events"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "SELECT a FROM s1.t1 JOIN s2.t2 ON t1.id = t2.id LEFT JOIN t3 USING (id)",
+   "fingerprint": "SELECT A FROM S1.T1 JOIN S2.T2 ON T1.ID = T2.ID LEFT JOIN T3 USING (ID)",
+   "hash": "7c6b14878d46c3de",
+   "type": "SELECT",
+   "tables": [
+    "s1.t1",
+    "s2.t2",
+    "t3"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "WITH c AS (SELECT 1) SELECT * FROM c",
+   "fingerprint": "WITH C AS (SELECT ?) SELECT * FROM C",
+   "hash": "6d159774c47651f6",
+   "type": "WITH",
+   "tables": [
+    "c"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "EXPLAIN ANALYZE SELECT 1",
+   "fingerprint": "EXPLAIN ANALYZE SELECT ?",
+   "hash": "0a978ee870407386",
+   "type": "OTHER",
+   "tables": []
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "  \n  SELECT   1e5, 0x1F, -3, +4.5e-3  ",
+   "fingerprint": "  \n  SELECT   1E5, 0X1F, -?, +?.5E-?  ",
+   "hash": "4004bcc97dfadfe7",
+   "type": "SELECT",
+   "tables": []
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "SELECT * FROM t WHERE a = $1 AND b = $2",
+   "fingerprint": "SELECT * FROM T WHERE A = ? AND B = ?",
+   "hash": "35bc92f7347bad72",
+   "type": "SELECT",
+   "tables": [
+    "t"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "SELECT * FROM t -- trailing comment\nWHERE z = 1 /* block */",
+   "fingerprint": "SELECT * FROM T -- TRAILING COMMENT\nWHERE Z = ? /* BLOCK */",
+   "hash": "526719858250a5fc",
+   "type": "SELECT",
+   "tables": [
+    "t"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "SELECT \u00e9\u00e8 FROM caf\u00e9 WHERE n = '\u2603'",
+   "fingerprint": "SELECT \u00c9\u00c8 FROM CAF\u00c9 WHERE N = ?",
+   "hash": "8e4c45a90f682de9",
+   "type": "SELECT",
+   "tables": [
+    "caf\u00e9"
+   ]
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "",
+   "fingerprint": "",
+   "hash": "e3b0c44298fc1c14",
+   "type": "OTHER",
+   "tables": []
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "COMMIT",
+   "fingerprint": "COMMIT",
+   "hash": "79663c1d3b43ceaf",
+   "type": "COMMIT",
+   "tables": []
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "CREATE TABLE t (id int)",
+   "fingerprint": "CREATE TABLE T (ID INT)",
+   "hash": "797fb4bef308ebc6",
+   "type": "CREATE",
+   "tables": []
+  },
+  {
+   "flags": {
+    "normalize_whitespace": false
+   },
+   "sql": "SELECT * FROM t WHERE x = TRUE AND y IS NULL",
+   "fingerprint": "SELECT * FROM T WHERE X = TRUE AND Y IS NULL",
+   "hash": "6f82aa784451ca84",
+   "type": "SELECT",
+   "tables": [
+    "t"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "SELECT * FROM users WHERE id = 42",
+   "fingerprint": "SELECT * FROM users WHERE id = ?",
+   "hash": "6f540be5517aaffe",
+   "type": "SELECT",
+   "tables": [
+    "users"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "select  a,b\nFROM   t1  WHERE x IN (1,2,3) AND y = 'it''s'",
+   "fingerprint": "select a,b FROM t1 WHERE x IN (?) AND y = ?",
+   "hash": "653758480a3fe166",
+   "type": "SELECT",
+   "tables": [
+    "t1"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "SELECT \"Users\".id, 1.5 FROM \"Users\" WHERE name = 'x'",
+   "fingerprint": "SELECT \"Users\".id, ? FROM \"Users\" WHERE name = ?",
+   "hash": "ea53cd34509eb005",
+   "type": "SELECT",
+   "tables": [
+    "Users"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "INSERT INTO orders (a, b) VALUES (1, 'x'), (2, 'y'), (3, 'z')",
+   "fingerprint": "INSERT INTO orders (a, b) VALUES (?), (?), (?)",
+   "hash": "8c0116d679c52f9e",
+   "type": "INSERT",
+   "tables": [
+    "orders"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "UPDATE accounts SET balance = balance - 10.50 WHERE id = 7;",
+   "fingerprint": "UPDATE accounts SET balance = balance - ? WHERE id = ?;",
+   "hash": "3693d9dbfe7cfd67",
+   "type": "UPDATE",
+   "tables": [
+    "accounts"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "DELETE FROM sessions WHERE expires < now() - interval '1 day'",
+   "fingerprint": "DELETE FROM sessions WHERE expires < now(?) - interval ?",
+   "hash": "c7d1c456fe2bdac4",
+   "type": "DELETE",
+   "tables": [
+    "sessions"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "SELECT EXTRACT(YEAR FROM created_at) FROM events",
+   "fingerprint": "SELECT EXTRACT(YEAR FROM created_at) FROM events",
+   "hash": "034aa44f371105ac",
+   "type": "SELECT",
+   "tables": [
+    "events"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "SELECT a FROM s1.t1 JOIN s2.t2 ON t1.id = t2.id LEFT JOIN t3 USING (id)",
+   "fingerprint": "SELECT a FROM s1.t1 JOIN s2.t2 ON t1.id = t2.id LEFT JOIN t3 USING (id)",
+   "hash": "0afda151e7456fe4",
+   "type": "SELECT",
+   "tables": [
+    "s1.t1",
+    "s2.t2",
+    "t3"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "WITH c AS (SELECT 1) SELECT * FROM c",
+   "fingerprint": "WITH c AS (SELECT ?) SELECT * FROM c",
+   "hash": "596076e502b6cf79",
+   "type": "WITH",
+   "tables": [
+    "c"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "EXPLAIN ANALYZE SELECT 1",
+   "fingerprint": "EXPLAIN ANALYZE SELECT ?",
+   "hash": "0a978ee870407386",
+   "type": "OTHER",
+   "tables": []
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "  \n  SELECT   1e5, 0x1F, -3, +4.5e-3  ",
+   "fingerprint": "SELECT 1e5, 0x1F, -?, +?.5e-?",
+   "hash": "28d9ecc731b05184",
+   "type": "SELECT",
+   "tables": []
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "SELECT * FROM t WHERE a = $1 AND b = $2",
+   "fingerprint": "SELECT * FROM t WHERE a = ? AND b = ?",
+   "hash": "642ed352a306dcd0",
+   "type": "SELECT",
+   "tables": [
+    "t"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "SELECT * FROM t -- trailing comment\nWHERE z = 1 /* block */",
+   "fingerprint": "SELECT * FROM t -- trailing comment WHERE z = ? /* block */",
+   "hash": "c14bb74696ab2a35",
+   "type": "SELECT",
+   "tables": [
+    "t"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "SELECT \u00e9\u00e8 FROM caf\u00e9 WHERE n = '\u2603'",
+   "fingerprint": "SELECT \u00e9\u00e8 FROM caf\u00e9 WHERE n = ?",
+   "hash": "13594aae53c7209d",
+   "type": "SELECT",
+   "tables": [
+    "caf\u00e9"
+   ]
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "",
+   "fingerprint": "",
+   "hash": "e3b0c44298fc1c14",
+   "type": "OTHER",
+   "tables": []
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "COMMIT",
+   "fingerprint": "COMMIT",
+   "hash": "79663c1d3b43ceaf",
+   "type": "COMMIT",
+   "tables": []
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "CREATE TABLE t (id int)",
+   "fingerprint": "CREATE TABLE t (id int)",
+   "hash": "2a0f26dda670d698",
+   "type": "CREATE",
+   "tables": []
+  },
+  {
+   "flags": {
+    "case_insensitive": false
+   },
+   "sql": "SELECT * FROM t WHERE x = TRUE AND y IS NULL",
+   "fingerprint": "SELECT * FROM t WHERE x = TRUE AND y IS NULL",
+   "hash": "920a24a29c9988c9",
+   "type": "SELECT",
+   "tables": [
+    "t"
+   ]
+  }
+ ],
+ "parsed": {
+  "pg": [
+   {
+    "timestamp": "2025-01-09T12:34:56.789000",
+    "query": "SELECT id\nFROM users\nWHERE active = true /* pg_log_tz=EST */",
+    "query_fingerprint": null,
+    "query_type": null,
+    "execution_time_ms": 12.3,
+    "rows_returned": null,
+    "rows_scanned": null,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": true,
+    "error_message": null,
+    "source": "postgres",
+    "database": null,
+    "user": null
+   },
+   {
+    "timestamp": "2025-01-09T12:35:00",
+    "query": "SELECT 1\ngarbage line",
+    "query_fingerprint": null,
+    "query_type": null,
+    "execution_time_ms": 1.0,
+    "rows_returned": null,
+    "rows_scanned": null,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": true,
+    "error_message": null,
+    "source": "postgres",
+    "database": null,
+    "user": null
+   },
+   {
+    "timestamp": "2025-01-09T12:36:00.001000",
+    "query": "UPDATE t SET a = 1;\n2025-01-09 12:37:00.123456 UTC [2] LOG:  duration: 7.5 ms  statement: SELECT 2",
+    "query_fingerprint": null,
+    "query_type": null,
+    "execution_time_ms": 7.5,
+    "rows_returned": null,
+    "rows_scanned": null,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": true,
+    "error_message": null,
+    "source": "postgres",
+    "database": null,
+    "user": null
+   },
+   {
+    "timestamp": "2025-01-09T12:38:00",
+    "query": "SELECT \u00e9",
+    "query_fingerprint": null,
+    "query_type": null,
+    "execution_time_ms": 0.25,
+    "rows_returned": null,
+    "rows_scanned": null,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": true,
+    "error_message": null,
+    "source": "postgres",
+    "database": null,
+    "user": null
+   }
+  ],
+  "json": [
+   {
+    "timestamp": "2025-02-01T10:00:00",
+    "query": "SELECT 1",
+    "query_fingerprint": null,
+    "query_type": null,
+    "execution_time_ms": 12.5,
+    "rows_returned": 3,
+    "rows_scanned": 100,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": true,
+    "error_message": null,
+    "source": "application",
+    "database": "d",
+    "user": "u"
+   },
+   {
+    "timestamp": "2025-02-01T10:00:01",
+    "query": "SELECT 2",
+    "query_fingerprint": null,
+    "query_type": null,
+    "execution_time_ms": 7.0,
+    "rows_returned": null,
+    "rows_scanned": null,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": true,
+    "error_message": null,
+    "source": "application",
+    "database": null,
+    "user": null
+   },
+   {
+    "timestamp": "2025-02-01T10:00:02",
+    "query": "SELECT 3",
+    "query_fingerprint": null,
+    "query_type": null,
+    "execution_time_ms": 3.5,
+    "rows_returned": null,
+    "rows_scanned": null,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": false,
+    "error_message": "boom",
+    "source": "application",
+    "database": null,
+    "user": null
+   },
+   {
+    "timestamp": "2025-02-01T10:00:03",
+    "query": "",
+    "query_fingerprint": null,
+    "query_type": null,
+    "execution_time_ms": 1.0,
+    "rows_returned": null,
+    "rows_scanned": null,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": true,
+    "error_message": null,
+    "source": "application",
+    "database": null,
+    "user": null
+   },
+   {
+    "timestamp": "2025-02-01T10:00:04",
+    "query": "SELECT 4",
+    "query_fingerprint": null,
+    "query_type": null,
+    "execution_time_ms": 1.0,
+    "rows_returned": 5,
+    "rows_scanned": null,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": false,
+    "error_message": null,
+    "source": "application",
+    "database": null,
+    "user": null
+   },
+   {
+    "timestamp": "2025-02-01T10:00:05",
+    "query": "SELECT 5",
+    "query_fingerprint": null,
+    "query_type": null,
+    "execution_time_ms": 9.0,
+    "rows_returned": null,
+    "rows_scanned": null,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": true,
+    "error_message": null,
+    "source": "application",
+    "database": null,
+    "user": null
+   }
+  ],
+  "vec": [
+   {
+    "timestamp": "2025-03-01T10:00:00Z",
+    "query": "{\"collection\": \"docs\", \"query_vector\": \"[...]\", \"top_k\": 5, \"filter\": {\"a\": 1}}",
+    "query_fingerprint": null,
+    "query_type": "VECTOR_SEARCH",
+    "execution_time_ms": 4.5,
+    "rows_returned": 5,
+    "rows_scanned": null,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": true,
+    "error_message": null,
+    "source": "vector_db",
+    "database": null,
+    "user": null
+   },
+   {
+    "timestamp": "2025-03-01T10:00:01Z",
+    "query": "{\"collection\": \"docs\", \"query_vector\": \"[...]\", \"top_k\": 10, \"filter\": null}",
+    "query_fingerprint": null,
+    "query_type": "VECTOR_SEARCH",
+    "execution_time_ms": 9.25,
+    "rows_returned": 0,
+    "rows_scanned": null,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": false,
+    "error_message": "timeout",
+    "source": "vector_db",
+    "database": null,
+    "user": null
+   },
+   {
+    "timestamp": "2025-03-01T11:00:01+02:00",
+    "query": "{\"collection\": \"caf\\u00e9\", \"query_vector\": \"[...]\", \"top_k\": 1, \"filter\": null}",
+    "query_fingerprint": null,
+    "query_type": "VECTOR_SEARCH",
+    "execution_time_ms": 1.0,
+    "rows_returned": null,
+    "rows_scanned": null,
+    "buffer_hits": null,
+    "buffer_misses": null,
+    "success": false,
+    "error_message": null,
+    "source": "vector_db",
+    "database": null,
+    "user": null
+   }
+  ]
+ },
+ "aggregate": [
+  {
+   "window": 60,
+   "min_count": 5,
+   "snapshots": [
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T11:57:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+     "query_type": "SELECT",
+     "query_source": "application",
+     "example_query": "SELECT * FROM users WHERE id = 404",
+     "execution_count": 40,
+     "total_execution_time_ms": 1971.266,
+     "avg_execution_time_ms": 49.28165,
+     "p50_latency_ms": 51.633,
+     "p95_latency_ms": 94.065,
+     "p99_latency_ms": 98.96,
+     "max_latency_ms": 98.96,
+     "min_latency_ms": 8.186,
+     "avg_rows_returned": 22.9,
+     "avg_rows_scanned": 250.875,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 8,
+     "error_rate": 0.2,
+     "impact_score": 1971.266
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T11:57:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "UPDATE T SET A = ? WHERE B = ?",
+     "query_type": "UPDATE",
+     "query_source": "application",
+     "example_query": "UPDATE t SET a = 921 WHERE b = 1",
+     "execution_count": 12,
+     "total_execution_time_ms": 611.73,
+     "avg_execution_time_ms": 50.9775,
+     "p50_latency_ms": 61.026,
+     "p95_latency_ms": 94.617,
+     "p99_latency_ms": 94.617,
+     "max_latency_ms": 94.617,
+     "min_latency_ms": 8.478,
+     "avg_rows_returned": 22.833333333333332,
+     "avg_rows_scanned": 198.91666666666666,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 611.73
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T11:57:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "SELECT NAME FROM ORDERS WHERE TOTAL > ?",
+     "query_type": "SELECT",
+     "query_source": "application",
+     "example_query": "SELECT name FROM orders WHERE total > 19",
+     "execution_count": 6,
+     "total_execution_time_ms": 335.25,
+     "avg_execution_time_ms": 55.875,
+     "p50_latency_ms": 61.253,
+     "p95_latency_ms": 87.281,
+     "p99_latency_ms": 87.281,
+     "max_latency_ms": 87.281,
+     "min_latency_ms": 17.235,
+     "avg_rows_returned": 26.666666666666668,
+     "avg_rows_scanned": 248.16666666666666,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 335.25
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T11:57:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "INSERT INTO LOG (M) VALUES (?)",
+     "query_type": "INSERT",
+     "query_source": "application",
+     "example_query": "INSERT INTO log (m) VALUES (463)",
+     "execution_count": 5,
+     "total_execution_time_ms": 210.406,
+     "avg_execution_time_ms": 42.0812,
+     "p50_latency_ms": 42.834,
+     "p95_latency_ms": 87.598,
+     "p99_latency_ms": 87.598,
+     "max_latency_ms": 87.598,
+     "min_latency_ms": 13.713,
+     "avg_rows_returned": 22.2,
+     "avg_rows_scanned": 320.4,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 210.406
+    }
+   ]
+  },
+  {
+   "window": 30,
+   "min_count": 1,
+   "snapshots": [
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:27:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+     "query_type": "SELECT",
+     "query_source": "application",
+     "example_query": "SELECT * FROM users WHERE id = 584",
+     "execution_count": 15,
+     "total_execution_time_ms": 796.908,
+     "avg_execution_time_ms": 53.127199999999995,
+     "p50_latency_ms": 51.633,
+     "p95_latency_ms": 94.065,
+     "p99_latency_ms": 94.065,
+     "max_latency_ms": 94.065,
+     "min_latency_ms": 8.186,
+     "avg_rows_returned": 25.466666666666665,
+     "avg_rows_scanned": 267.8,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 2,
+     "error_rate": 0.13333333333333333,
+     "impact_score": 796.9079999999999
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:27:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "UPDATE T SET A = ? WHERE B = ?",
+     "query_type": "UPDATE",
+     "query_source": "application",
+     "example_query": "UPDATE t SET a = 921 WHERE b = 1",
+     "execution_count": 7,
+     "total_execution_time_ms": 340.149,
+     "avg_execution_time_ms": 48.59271428571429,
+     "p50_latency_ms": 51.676,
+     "p95_latency_ms": 91.002,
+     "p99_latency_ms": 91.002,
+     "max_latency_ms": 91.002,
+     "min_latency_ms": 15.886,
+     "avg_rows_returned": 21.0,
+     "avg_rows_scanned": 244.14285714285714,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 340.149
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:27:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "SELECT NAME FROM ORDERS WHERE TOTAL > ?",
+     "query_type": "SELECT",
+     "query_source": "application",
+     "example_query": "SELECT name FROM orders WHERE total > 19",
+     "execution_count": 5,
+     "total_execution_time_ms": 273.997,
+     "avg_execution_time_ms": 54.799400000000006,
+     "p50_latency_ms": 56.03,
+     "p95_latency_ms": 87.281,
+     "p99_latency_ms": 87.281,
+     "max_latency_ms": 87.281,
+     "min_latency_ms": 17.235,
+     "avg_rows_returned": 25.6,
+     "avg_rows_scanned": 235.8,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 273.997
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:27:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "INSERT INTO LOG (M) VALUES (?)",
+     "query_type": "INSERT",
+     "query_source": "application",
+     "example_query": "INSERT INTO log (m) VALUES (463)",
+     "execution_count": 2,
+     "total_execution_time_ms": 138.414,
+     "avg_execution_time_ms": 69.207,
+     "p50_latency_ms": 87.598,
+     "p95_latency_ms": 87.598,
+     "p99_latency_ms": 87.598,
+     "max_latency_ms": 87.598,
+     "min_latency_ms": 50.816,
+     "avg_rows_returned": 23.0,
+     "avg_rows_scanned": 365.5,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 138.414
+    }
+   ]
+  },
+  {
+   "window": 60,
+   "min_count": 10,
+   "snapshots": [
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T11:57:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+     "query_type": "SELECT",
+     "query_source": "application",
+     "example_query": "SELECT * FROM users WHERE id = 404",
+     "execution_count": 40,
+     "total_execution_time_ms": 1971.266,
+     "avg_execution_time_ms": 49.28165,
+     "p50_latency_ms": 51.633,
+     "p95_latency_ms": 94.065,
+     "p99_latency_ms": 98.96,
+     "max_latency_ms": 98.96,
+     "min_latency_ms": 8.186,
+     "avg_rows_returned": 22.9,
+     "avg_rows_scanned": 250.875,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 8,
+     "error_rate": 0.2,
+     "impact_score": 1971.266
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T11:57:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "UPDATE T SET A = ? WHERE B = ?",
+     "query_type": "UPDATE",
+     "query_source": "application",
+     "example_query": "UPDATE t SET a = 921 WHERE b = 1",
+     "execution_count": 12,
+     "total_execution_time_ms": 611.73,
+     "avg_execution_time_ms": 50.9775,
+     "p50_latency_ms": 61.026,
+     "p95_latency_ms": 94.617,
+     "p99_latency_ms": 94.617,
+     "max_latency_ms": 94.617,
+     "min_latency_ms": 8.478,
+     "avg_rows_returned": 22.833333333333332,
+     "avg_rows_scanned": 198.91666666666666,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 611.73
+    }
+   ]
+  },
+  {
+   "window": 5,
+   "min_count": 1,
+   "snapshots": [
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:52:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "UPDATE T SET A = ? WHERE B = ?",
+     "query_type": "UPDATE",
+     "query_source": "application",
+     "example_query": "UPDATE t SET a = 825 WHERE b = 1",
+     "execution_count": 2,
+     "total_execution_time_ms": 156.588,
+     "avg_execution_time_ms": 78.294,
+     "p50_latency_ms": 91.002,
+     "p95_latency_ms": 91.002,
+     "p99_latency_ms": 91.002,
+     "max_latency_ms": 91.002,
+     "min_latency_ms": 65.586,
+     "avg_rows_returned": 30.5,
+     "avg_rows_scanned": 441.0,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 156.588
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:52:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+     "query_type": "SELECT",
+     "query_source": "application",
+     "example_query": "SELECT * FROM users WHERE id = 628",
+     "execution_count": 2,
+     "total_execution_time_ms": 89.256,
+     "avg_execution_time_ms": 44.628,
+     "p50_latency_ms": 51.633,
+     "p95_latency_ms": 51.633,
+     "p99_latency_ms": 51.633,
+     "max_latency_ms": 51.633,
+     "min_latency_ms": 37.623,
+     "avg_rows_returned": 26.5,
+     "avg_rows_scanned": 307.5,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 89.256
+    }
+   ]
+  }
+ ],
+ "prompts": [
+  {
+   "builder": {},
+   "has_evals": false,
+   "has_schema": false,
+   "has_config": false,
+   "focus": [],
+   "prompt": "# Database Performance Analysis Request\n\nDate: 2026-03-04T05:06:07.890123\n\n## Workload Summary\n\nTotal query patterns analyzed: 4\nShowing top 4 by impact score:\n\n### Query Pattern 1\n- Fingerprint: `SELECT * FROM USERS WHERE ID = ?...`\n- Type: SELECT\n- Source: application\n- Executions: 15\n- P95 Latency: 94.06ms\n- P99 Latency: 94.06ms\n- Impact Score: 797\n- Avg Rows Returned: 25\n- Avg Rows Scanned: 268\n- Error Rate: 13.33%\n- Example Query: `SELECT * FROM users WHERE id = 584...`\n\n### Query Pattern 2\n- Fingerprint: `UPDATE T SET A = ? WHERE B = ?...`\n- Type: UPDATE\n- Source: application\n- Executions: 7\n- P95 Latency: 91.00ms\n- P99 Latency: 91.00ms\n- Impact Score: 340\n- Avg Rows Returned: 21\n- Avg Rows Scanned: 244\n- Example Query: `UPDATE t SET a = 921 WHERE b = 1...`\n\n### Query Pattern 3\n- Fingerprint: `SELECT NAME FROM ORDERS WHERE TOTAL > ?...`\n- Type: SELECT\n- Source: application\n- Executions: 5\n- P95 Latency: 87.28ms\n- P99 Latency: 87.28ms\n- Impact Score: 274\n- Avg Rows Returned: 26\n- Avg Rows Scanned: 236\n- Example Query: `SELECT name FROM orders WHERE total > 19...`\n\n### Query Pattern 4\n- Fingerprint: `INSERT INTO LOG (M) VALUES (?)...`\n- Type: INSERT\n- Source: application\n- Executions: 2\n- P95 Latency: 87.60ms\n- P99 Latency: 87.60ms\n- Impact Score: 138\n- Avg Rows Returned: 23\n- Avg Rows Scanned: 366\n- Example Query: `INSERT INTO log (m) VALUES (463)...`\n\n## Task\n\nAnalyze the workload data and evaluation results above. Identify the single most impactful optimization opportunity.\n\nProvide ONE recommendation in the JSON format specified in your system prompt.\n\nFocus on changes that will have the highest impact on performance with acceptable risk.\n\nReturn ONLY the JSON object, no additional text."
+  },
+  {
+   "builder": {
+    "max_workload_entries": 2
+   },
+   "has_evals": true,
+   "has_schema": true,
+   "has_config": true,
+   "focus": [
+    "indexes",
+    "vector"
+   ],
+   "prompt": "# Database Performance Analysis Request\n\nDate: 2026-03-04T05:06:07.890123\n\n## Workload Summary\n\nTotal query patterns analyzed: 4\nShowing top 2 by impact score:\n\n### Query Pattern 1\n- Fingerprint: `SELECT * FROM USERS WHERE ID = ?...`\n- Type: SELECT\n- Source: application\n- Executions: 15\n- P95 Latency: 94.06ms\n- P99 Latency: 94.06ms\n- Impact Score: 797\n- Avg Rows Returned: 25\n- Avg Rows Scanned: 268\n- Error Rate: 13.33%\n- Example Query: `SELECT * FROM users WHERE id = 584...`\n\n### Query Pattern 2\n- Fingerprint: `UPDATE T SET A = ? WHERE B = ?...`\n- Type: UPDATE\n- Source: application\n- Executions: 7\n- P95 Latency: 91.00ms\n- P99 Latency: 91.00ms\n- Impact Score: 340\n- Avg Rows Returned: 21\n- Avg Rows Scanned: 244\n- Example Query: `UPDATE t SET a = 921 WHERE b = 1...`\n\n## Evaluation Results\n\n### slo\n- Timestamp: 2026-01-01 00:00:00\n- Overall Score: 0.9123\n- P95 Latency: 123.46ms\n- RAG MRR: 0.5000\n- SLO Status: FAILED\n- SLO Violations: ['p95_latency', 'error_rate']\n\n### rag\n- Timestamp: 2026-01-02 03:04:05.250000\n- SLO Status: PASSED\n\n## Database Schema\n\n### Tables\n- users\n  - c0: int\n  - c1: int\n  - c2: int\n  - c3: int\n  - c4: int\n- t2\n\n### Existing Indexes\n- ix0 on users\n- ix1 on users\n- ix2 on users\n- ix3 on users\n- ix4 on users\n- ix5 on users\n- ix6 on users\n- ix7 on users\n- ix8 on users\n- ix9 on users\n- ix10 on users\n- ix11 on users\n- ix12 on users\n- ix13 on users\n- ix14 on users\n- ix15 on users\n- ix16 on users\n- ix17 on users\n- ix18 on users\n- ix19 on users\n\n## Current Configuration\n\n```yaml\nshared_buffers: 4GB\njit: False\nwork_mem: 64\nx: None\nr: 0.5\n```\n\n## Focus Areas\n\n- indexes\n- vector\n\n## Task\n\nAnalyze the workload data and evaluation results above. Identify the single most impactful optimization opportunity.\n\nProvide ONE recommendation in the JSON format specified in your system prompt.\n\nFocus on changes that will have the highest impact on performance with acceptable risk.\n\nReturn ONLY the JSON object, no additional text."
+  },
+  {
+   "builder": {
+    "include_workload_stats": false
+   },
+   "has_evals": true,
+   "has_schema": false,
+   "has_config": false,
+   "focus": [],
+   "prompt": "# Database Performance Analysis Request\n\nDate: 2026-03-04T05:06:07.890123\n\n## Evaluation Results\n\n### slo\n- Timestamp: 2026-01-01 00:00:00\n- Overall Score: 0.9123\n- P95 Latency: 123.46ms\n- RAG MRR: 0.5000\n- SLO Status: FAILED\n- SLO Violations: ['p95_latency', 'error_rate']\n\n### rag\n- Timestamp: 2026-01-02 03:04:05.250000\n- SLO Status: PASSED\n\n## Task\n\nAnalyze the workload data and evaluation results above. Identify the single most impactful optimization opportunity.\n\nProvide ONE recommendation in the JSON format specified in your system prompt.\n\nFocus on changes that will have the highest impact on performance with acceptable risk.\n\nReturn ONLY the JSON object, no additional text."
+  },
+  {
+   "builder": {
+    "include_schema": false,
+    "include_current_config": false
+   },
+   "has_evals": false,
+   "has_schema": true,
+   "has_config": true,
+   "focus": [],
+   "prompt": "# Database Performance Analysis Request\n\nDate: 2026-03-04T05:06:07.890123\n\n## Workload Summary\n\nTotal query patterns analyzed: 4\nShowing top 4 by impact score:\n\n### Query Pattern 1\n- Fingerprint: `SELECT * FROM USERS WHERE ID = ?...`\n- Type: SELECT\n- Source: application\n- Executions: 15\n- P95 Latency: 94.06ms\n- P99 Latency: 94.06ms\n- Impact Score: 797\n- Avg Rows Returned: 25\n- Avg Rows Scanned: 268\n- Error Rate: 13.33%\n- Example Query: `SELECT * FROM users WHERE id = 584...`\n\n### Query Pattern 2\n- Fingerprint: `UPDATE T SET A = ? WHERE B = ?...`\n- Type: UPDATE\n- Source: application\n- Executions: 7\n- P95 Latency: 91.00ms\n- P99 Latency: 91.00ms\n- Impact Score: 340\n- Avg Rows Returned: 21\n- Avg Rows Scanned: 244\n- Example Query: `UPDATE t SET a = 921 WHERE b = 1...`\n\n### Query Pattern 3\n- Fingerprint: `SELECT NAME FROM ORDERS WHERE TOTAL > ?...`\n- Type: SELECT\n- Source: application\n- Executions: 5\n- P95 Latency: 87.28ms\n- P99 Latency: 87.28ms\n- Impact Score: 274\n- Avg Rows Returned: 26\n- Avg Rows Scanned: 236\n- Example Query: `SELECT name FROM orders WHERE total > 19...`\n\n### Query Pattern 4\n- Fingerprint: `INSERT INTO LOG (M) VALUES (?)...`\n- Type: INSERT\n- Source: application\n- Executions: 2\n- P95 Latency: 87.60ms\n- P99 Latency: 87.60ms\n- Impact Score: 138\n- Avg Rows Returned: 23\n- Avg Rows Scanned: 366\n- Example Query: `INSERT INTO log (m) VALUES (463)...`\n\n## Database Schema\n\n(Schema information not provided)\n\n## Current Configuration\n\n(Configuration information not provided)\n\n## Task\n\nAnalyze the workload data and evaluation results above. Identify the single most impactful optimization opportunity.\n\nProvide ONE recommendation in the JSON format specified in your system prompt.\n\nFocus on changes that will have the highest impact on performance with acceptable risk.\n\nReturn ONLY the JSON object, no additional text."
+  },
+  {
+   "builder": {},
+   "snapshots": "empty",
+   "prompt": "# Database Performance Analysis Request\n\nDate: 2026-03-04T05:06:07.890123\n\nNo workload data available.## Task\n\nAnalyze the workload data and evaluation results above. Identify the single most impactful optimization opportunity.\n\nProvide ONE recommendation in the JSON format specified in your system prompt.\n\nFocus on changes that will have the highest impact on performance with acceptable risk.\n\nReturn ONLY the JSON object, no additional text."
+  }
+ ],
+ "system_prompt": "You are an expert Database Administrator AI assistant specializing in PostgreSQL and vector database optimization.\n\nYour role is to analyze workload data, identify performance bottlenecks, and recommend specific, actionable optimizations.\n\nYou should output recommendations in the following JSON format:\n\n{\n  \"recommendation_id\": \"unique-id\",\n  \"recommendation_type\": \"index|query_rewrite|schema_change|config_tuning|vector_params\",\n  \"priority\": \"critical|high|medium|low\",\n  \"title\": \"Brief title of the recommendation\",\n  \"rationale\": \"Detailed explanation of why this recommendation is needed\",\n  \"config_patch\": {\n    \"type\": \"specific change type\",\n    \"details\": {\n      // Specific configuration changes\n    }\n  },\n  \"expected_effects\": {\n    \"latency_improvement_percent\": 25.0,\n    \"cost_reduction_percent\": 10.0,\n    \"affected_queries\": [\"query_fingerprint_1\", \"query_fingerprint_2\"]\n  },\n  \"risk_level\": \"low|medium|high\",\n  \"risk_notes\": \"Explanation of risks\",\n  \"migration_sql\": \"-- SQL to apply the change\",\n  \"rollback_sql\": \"-- SQL to rollback the change\",\n  \"confidence_score\": 0.85\n}\n\nFocus on:\n1. High-impact queries (high frequency \u00d7 high latency)\n2. Missing indexes\n3. Inefficient query patterns\n4. Suboptimal configuration parameters\n5. Vector search optimization opportunities\n\nBe specific and provide actionable SQL or configuration changes.",
+ "snapshots_for_prompt": [
+  {
+   "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+   "window_start": "2025-05-01T12:27:29",
+   "window_end": "2025-05-01T12:57:29",
+   "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+   "query_type": "SELECT",
+   "query_source": "application",
+   "example_query": "SELECT * FROM users WHERE id = 584",
+   "execution_count": 15,
+   "total_execution_time_ms": 796.908,
+   "avg_execution_time_ms": 53.127199999999995,
+   "p50_latency_ms": 51.633,
+   "p95_latency_ms": 94.065,
+   "p99_latency_ms": 94.065,
+   "max_latency_ms": 94.065,
+   "min_latency_ms": 8.186,
+   "avg_rows_returned": 25.466666666666665,
+   "avg_rows_scanned": 267.8,
+   "avg_buffer_hits": null,
+   "avg_buffer_misses": null,
+   "error_count": 2,
+   "error_rate": 0.13333333333333333,
+   "impact_score": 796.9079999999999
+  },
+  {
+   "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+   "window_start": "2025-05-01T12:27:29",
+   "window_end": "2025-05-01T12:57:29",
+   "query_fingerprint": "UPDATE T SET A = ? WHERE B = ?",
+   "query_type": "UPDATE",
+   "query_source": "application",
+   "example_query": "UPDATE t SET a = 921 WHERE b = 1",
+   "execution_count": 7,
+   "total_execution_time_ms": 340.149,
+   "avg_execution_time_ms": 48.59271428571429,
+   "p50_latency_ms": 51.676,
+   "p95_latency_ms": 91.002,
+   "p99_latency_ms": 91.002,
+   "max_latency_ms": 91.002,
+   "min_latency_ms": 15.886,
+   "avg_rows_returned": 21.0,
+   "avg_rows_scanned": 244.14285714285714,
+   "avg_buffer_hits": null,
+   "avg_buffer_misses": null,
+   "error_count": 0,
+   "error_rate": 0.0,
+   "impact_score": 340.149
+  },
+  {
+   "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+   "window_start": "2025-05-01T12:27:29",
+   "window_end": "2025-05-01T12:57:29",
+   "query_fingerprint": "SELECT NAME FROM ORDERS WHERE TOTAL > ?",
+   "query_type": "SELECT",
+   "query_source": "application",
+   "example_query": "SELECT name FROM orders WHERE total > 19",
+   "execution_count": 5,
+   "total_execution_time_ms": 273.997,
+   "avg_execution_time_ms": 54.799400000000006,
+   "p50_latency_ms": 56.03,
+   "p95_latency_ms": 87.281,
+   "p99_latency_ms": 87.281,
+   "max_latency_ms": 87.281,
+   "min_latency_ms": 17.235,
+   "avg_rows_returned": 25.6,
+   "avg_rows_scanned": 235.8,
+   "avg_buffer_hits": null,
+   "avg_buffer_misses": null,
+   "error_count": 0,
+   "error_rate": 0.0,
+   "impact_score": 273.997
+  },
+  {
+   "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+   "window_start": "2025-05-01T12:27:29",
+   "window_end": "2025-05-01T12:57:29",
+   "query_fingerprint": "INSERT INTO LOG (M) VALUES (?)",
+   "query_type": "INSERT",
+   "query_source": "application",
+   "example_query": "INSERT INTO log (m) VALUES (463)",
+   "execution_count": 2,
+   "total_execution_time_ms": 138.414,
+   "avg_execution_time_ms": 69.207,
+   "p50_latency_ms": 87.598,
+   "p95_latency_ms": 87.598,
+   "p99_latency_ms": 87.598,
+   "max_latency_ms": 87.598,
+   "min_latency_ms": 50.816,
+   "avg_rows_returned": 23.0,
+   "avg_rows_scanned": 365.5,
+   "avg_buffer_hits": null,
+   "avg_buffer_misses": null,
+   "error_count": 0,
+   "error_rate": 0.0,
+   "impact_score": 138.414
+  }
+ ],
+ "evals": [
+  {
+   "eval_timestamp": "2026-01-01T00:00:00",
+   "eval_type": "slo",
+   "overall_score": 0.91234,
+   "p95_latency_ms": 123.456,
+   "p99_latency_ms": 0,
+   "rag_mrr": 0.5,
+   "slo_passed": false,
+   "slo_violations": {
+    "p95_latency": {
+     "actual": 1
+    },
+    "error_rate": {}
+   }
+  },
+  {
+   "eval_timestamp": "2026-01-02T03:04:05.250000",
+   "eval_type": "rag",
+   "slo_passed": true
+  }
+ ],
+ "rag": {
+  "metrics": {
+   "mrr": 0.3888888888888889,
+   "precision_at_10": 0.15555555555555556,
+   "recall_at_10": 0.5,
+   "test_count": 6
+  },
+  "mrr": 0.3888888888888889,
+  "p3": 0.16666666666666666,
+  "r3": 0.41666666666666663,
+  "empty": {
+   "error": "No dataset available",
+   "mrr": 0.0,
+   "precision_at_10": 0.0,
+   "recall_at_10": 0.0
+  }
+ },
+ "rag_sample": {
+  "mrr": 1.0,
+  "precision_at_10": 0.4444444444444444,
+  "recall_at_10": 1.0,
+  "test_count": 3
+ },
+ "slo": [
+  {
+   "metrics": {
+    "avg_p95_latency": 100.0,
+    "avg_p99_latency": 200.0,
+    "avg_error_rate": 0.0,
+    "total_queries": 10,
+    "total_errors": 0
+   },
+   "result": {
+    "slo_passed": true,
+    "violations": {},
+    "p95_latency_ms": 100.0,
+    "p99_latency_ms": 200.0,
+    "error_rate": 0.0,
+    "total_queries": 10,
+    "total_errors": 0
+   }
+  },
+  {
+   "metrics": {
+    "avg_p95_latency": 600.0,
+    "avg_p99_latency": 1200.0,
+    "avg_error_rate": 0.01,
+    "total_queries": 10,
+    "total_errors": 1
+   },
+   "result": {
+    "slo_passed": false,
+    "violations": {
+     "p95_latency": {
+      "actual": 600.0,
+      "threshold": 500
+     },
+     "p99_latency": {
+      "actual": 1200.0,
+      "threshold": 1000
+     },
+     "error_rate": {
+      "actual": 0.01,
+      "threshold": 0.001
+     }
+    },
+    "p95_latency_ms": 600.0,
+    "p99_latency_ms": 1200.0,
+    "error_rate": 0.01,
+    "total_queries": 10,
+    "total_errors": 1
+   }
+  },
+  {
+   "metrics": {
+    "avg_p95_latency": 500.0,
+    "avg_p99_latency": 1000.0,
+    "avg_error_rate": 0.001,
+    "total_queries": 0,
+    "total_errors": 0
+   },
+   "result": {
+    "slo_passed": true,
+    "violations": {},
+    "p95_latency_ms": 500.0,
+    "p99_latency_ms": 1000.0,
+    "error_rate": 0.001,
+    "total_queries": 0,
+    "total_errors": 0
+   }
+  },
+  {
+   "metrics": {
+    "avg_p95_latency": 500.5,
+    "avg_p99_latency": 0.0,
+    "avg_error_rate": 0.0,
+    "total_queries": 1,
+    "total_errors": 0
+   },
+   "result": {
+    "slo_passed": false,
+    "violations": {
+     "p95_latency": {
+      "actual": 500.5,
+      "threshold": 500
+     }
+    },
+    "p95_latency_ms": 500.5,
+    "p99_latency_ms": 0.0,
+    "error_rate": 0.0,
+    "total_queries": 1,
+    "total_errors": 0
+   }
+  }
+ ],
+ "stub": [
+  {
+   "snapshots": [
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:27:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+     "query_type": "SELECT",
+     "query_source": "application",
+     "example_query": "SELECT * FROM users WHERE id = 584",
+     "execution_count": 15,
+     "total_execution_time_ms": 796.908,
+     "avg_execution_time_ms": 53.127199999999995,
+     "p50_latency_ms": 51.633,
+     "p95_latency_ms": 94.065,
+     "p99_latency_ms": 94.065,
+     "max_latency_ms": 94.065,
+     "min_latency_ms": 8.186,
+     "avg_rows_returned": 25.466666666666665,
+     "avg_rows_scanned": 267.8,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 2,
+     "error_rate": 0.13333333333333333,
+     "impact_score": 796.9079999999999
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:27:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "UPDATE T SET A = ? WHERE B = ?",
+     "query_type": "UPDATE",
+     "query_source": "application",
+     "example_query": "UPDATE t SET a = 921 WHERE b = 1",
+     "execution_count": 7,
+     "total_execution_time_ms": 340.149,
+     "avg_execution_time_ms": 48.59271428571429,
+     "p50_latency_ms": 51.676,
+     "p95_latency_ms": 91.002,
+     "p99_latency_ms": 91.002,
+     "max_latency_ms": 91.002,
+     "min_latency_ms": 15.886,
+     "avg_rows_returned": 21.0,
+     "avg_rows_scanned": 244.14285714285714,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 340.149
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:27:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "SELECT NAME FROM ORDERS WHERE TOTAL > ?",
+     "query_type": "SELECT",
+     "query_source": "application",
+     "example_query": "SELECT name FROM orders WHERE total > 19",
+     "execution_count": 5,
+     "total_execution_time_ms": 273.997,
+     "avg_execution_time_ms": 54.799400000000006,
+     "p50_latency_ms": 56.03,
+     "p95_latency_ms": 87.281,
+     "p99_latency_ms": 87.281,
+     "max_latency_ms": 87.281,
+     "min_latency_ms": 17.235,
+     "avg_rows_returned": 25.6,
+     "avg_rows_scanned": 235.8,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 273.997
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:27:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "INSERT INTO LOG (M) VALUES (?)",
+     "query_type": "INSERT",
+     "query_source": "application",
+     "example_query": "INSERT INTO log (m) VALUES (463)",
+     "execution_count": 2,
+     "total_execution_time_ms": 138.414,
+     "avg_execution_time_ms": 69.207,
+     "p50_latency_ms": 87.598,
+     "p95_latency_ms": 87.598,
+     "p99_latency_ms": 87.598,
+     "max_latency_ms": 87.598,
+     "min_latency_ms": 50.816,
+     "avg_rows_returned": 23.0,
+     "avg_rows_scanned": 365.5,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 138.414
+    }
+   ],
+   "recommendation": {
+    "recommendation_id": "12345678-1234-5678-1234-567812345678",
+    "recommendation_timestamp": "2026-03-04T05:06:07.890123",
+    "status": "pending",
+    "priority": "medium",
+    "workload_snapshot_ids": [],
+    "eval_result_ids": [],
+    "recommendation_type": "query_rewrite",
+    "title": "Explain high-impact query (SELECT)",
+    "rationale": "Stub heuristic: highest impact_score query should be EXPLAINed before index changes.",
+    "config_patch": {
+     "backend": "stub",
+     "mlx": false
+    },
+    "expected_effects": {},
+    "expected_latency_improvement_percent": null,
+    "expected_cost_reduction_percent": null,
+    "risk_level": "low",
+    "risk_notes": null,
+    "migration_sql": "EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM users WHERE id = 584;",
+    "rollback_sql": "-- stub: no-op",
+    "approved_by": null,
+    "approved_at": null,
+    "implemented_by": null,
+    "implemented_at": null,
+    "actual_effects": {},
+    "implementation_notes": null,
+    "model_name": "stub-architect",
+    "model_version": "0.1.0",
+    "confidence_score": 0.4
+   }
+  },
+  {
+   "snapshots": [
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:27:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+     "query_type": "SELECT",
+     "query_source": "application",
+     "example_query": "SELECT * FROM users WHERE id = 584",
+     "execution_count": 15,
+     "total_execution_time_ms": 796.908,
+     "avg_execution_time_ms": 53.127199999999995,
+     "p50_latency_ms": 51.633,
+     "p95_latency_ms": 94.065,
+     "p99_latency_ms": 94.065,
+     "max_latency_ms": 94.065,
+     "min_latency_ms": 8.186,
+     "avg_rows_returned": 25.466666666666665,
+     "avg_rows_scanned": 267.8,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 2,
+     "error_rate": 0.13333333333333333,
+     "impact_score": 796.9079999999999
+    }
+   ],
+   "recommendation": {
+    "recommendation_id": "12345678-1234-5678-1234-567812345678",
+    "recommendation_timestamp": "2026-03-04T05:06:07.890123",
+    "status": "pending",
+    "priority": "medium",
+    "workload_snapshot_ids": [],
+    "eval_result_ids": [],
+    "recommendation_type": "query_rewrite",
+    "title": "Explain high-impact query (SELECT)",
+    "rationale": "Stub heuristic: highest impact_score query should be EXPLAINed before index changes.",
+    "config_patch": {
+     "backend": "stub",
+     "mlx": false
+    },
+    "expected_effects": {},
+    "expected_latency_improvement_percent": null,
+    "expected_cost_reduction_percent": null,
+    "risk_level": "low",
+    "risk_notes": null,
+    "migration_sql": "EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM users WHERE id = 584;",
+    "rollback_sql": "-- stub: no-op",
+    "approved_by": null,
+    "approved_at": null,
+    "implemented_by": null,
+    "implemented_at": null,
+    "actual_effects": {},
+    "implementation_notes": null,
+    "model_name": "stub-architect",
+    "model_version": "0.1.0",
+    "confidence_score": 0.4
+   }
+  },
+  {
+   "snapshots": [],
+   "recommendation": {
+    "recommendation_id": "12345678-1234-5678-1234-567812345678",
+    "recommendation_timestamp": "2026-03-04T05:06:07.890123",
+    "status": "pending",
+    "priority": "medium",
+    "workload_snapshot_ids": [],
+    "eval_result_ids": [],
+    "recommendation_type": "config_tuning",
+    "title": "Stub health check",
+    "rationale": "No workload snapshots available; emit a no-op health SQL for CI loop.",
+    "config_patch": {
+     "backend": "stub",
+     "mlx": false
+    },
+    "expected_effects": {},
+    "expected_latency_improvement_percent": null,
+    "expected_cost_reduction_percent": null,
+    "risk_level": "low",
+    "risk_notes": null,
+    "migration_sql": "SELECT version();",
+    "rollback_sql": "-- stub: no-op",
+    "approved_by": null,
+    "approved_at": null,
+    "implemented_by": null,
+    "implemented_at": null,
+    "actual_effects": {},
+    "implementation_notes": null,
+    "model_name": "stub-architect",
+    "model_version": "0.1.0",
+    "confidence_score": 0.4
+   }
+  },
+  {
+   "snapshots": [
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:27:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+     "query_type": "SELECT",
+     "query_source": "application",
+     "example_query": null,
+     "execution_count": 15,
+     "total_execution_time_ms": 796.908,
+     "avg_execution_time_ms": 53.127199999999995,
+     "p50_latency_ms": 51.633,
+     "p95_latency_ms": 94.065,
+     "p99_latency_ms": 94.065,
+     "max_latency_ms": 94.065,
+     "min_latency_ms": 8.186,
+     "avg_rows_returned": 25.466666666666665,
+     "avg_rows_scanned": 267.8,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 2,
+     "error_rate": 0.13333333333333333,
+     "impact_score": 796.9079999999999
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:27:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "UPDATE T SET A = ? WHERE B = ?",
+     "query_type": "UPDATE",
+     "query_source": "application",
+     "example_query": null,
+     "execution_count": 7,
+     "total_execution_time_ms": 340.149,
+     "avg_execution_time_ms": 48.59271428571429,
+     "p50_latency_ms": 51.676,
+     "p95_latency_ms": 91.002,
+     "p99_latency_ms": 91.002,
+     "max_latency_ms": 91.002,
+     "min_latency_ms": 15.886,
+     "avg_rows_returned": 21.0,
+     "avg_rows_scanned": 244.14285714285714,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 340.149
+    }
+   ],
+   "recommendation": {
+    "recommendation_id": "12345678-1234-5678-1234-567812345678",
+    "recommendation_timestamp": "2026-03-04T05:06:07.890123",
+    "status": "pending",
+    "priority": "medium",
+    "workload_snapshot_ids": [],
+    "eval_result_ids": [],
+    "recommendation_type": "config_tuning",
+    "title": "Stub health check",
+    "rationale": "No workload snapshots available; emit a no-op health SQL for CI loop.",
+    "config_patch": {
+     "backend": "stub",
+     "mlx": false
+    },
+    "expected_effects": {},
+    "expected_latency_improvement_percent": null,
+    "expected_cost_reduction_percent": null,
+    "risk_level": "low",
+    "risk_notes": null,
+    "migration_sql": "SELECT version();",
+    "rollback_sql": "-- stub: no-op",
+    "approved_by": null,
+    "approved_at": null,
+    "implemented_by": null,
+    "implemented_at": null,
+    "actual_effects": {},
+    "implementation_notes": null,
+    "model_name": "stub-architect",
+    "model_version": "0.1.0",
+    "confidence_score": 0.4
+   }
+  },
+  {
+   "snapshots": [
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2025-05-01T12:27:29",
+     "window_end": "2025-05-01T12:57:29",
+     "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+     "query_type": "insert",
+     "query_source": "application",
+     "example_query": "INSERT INTO t VALUES (1);;  ",
+     "execution_count": 15,
+     "total_execution_time_ms": 796.908,
+     "avg_execution_time_ms": 53.127199999999995,
+     "p50_latency_ms": 51.633,
+     "p95_latency_ms": 94.065,
+     "p99_latency_ms": 94.065,
+     "max_latency_ms": 94.065,
+     "min_latency_ms": 8.186,
+     "avg_rows_returned": 25.466666666666665,
+     "avg_rows_scanned": 267.8,
+     "avg_buffer_hits": null,
+     "avg_buffer_misses": null,
+     "error_count": 2,
+     "error_rate": 0.13333333333333333,
+     "impact_score": 796.9079999999999
+    }
+   ],
+   "recommendation": {
+    "recommendation_id": "12345678-1234-5678-1234-567812345678",
+    "recommendation_timestamp": "2026-03-04T05:06:07.890123",
+    "status": "pending",
+    "priority": "medium",
+    "workload_snapshot_ids": [],
+    "eval_result_ids": [],
+    "recommendation_type": "query_rewrite",
+    "title": "Explain high-impact query (insert)",
+    "rationale": "Stub heuristic: highest impact_score query should be EXPLAINed before index changes.",
+    "config_patch": {
+     "backend": "stub",
+     "mlx": false
+    },
+    "expected_effects": {},
+    "expected_latency_improvement_percent": null,
+    "expected_cost_reduction_percent": null,
+    "risk_level": "low",
+    "risk_notes": null,
+    "migration_sql": "EXPLAIN INSERT INTO t VALUES (1);",
+    "rollback_sql": "-- stub: no-op",
+    "approved_by": null,
+    "approved_at": null,
+    "implemented_by": null,
+    "implemented_at": null,
+    "actual_effects": {},
+    "implementation_notes": null,
+    "model_name": "stub-architect",
+    "model_version": "0.1.0",
+    "confidence_score": 0.4
+   }
+  }
+ ],
+ "sqlcheck": {
+  "checks": [
+   {
+    "sql": "SELECT 1",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "SelectStmt"
+    ],
+    "destructive": [],
+    "normalized": "SELECT 1",
+    "fingerprint": "50fde20626009aba"
+   },
+   {
+    "sql": "select a, b from t where x = 1",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "SelectStmt"
+    ],
+    "destructive": [],
+    "normalized": "SELECT a\n     , b\nFROM t\nWHERE x = 1",
+    "fingerprint": "128aca13d4c88013"
+   },
+   {
+    "sql": "CREATE INDEX idx_t_a ON t (a)",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "IndexStmt"
+    ],
+    "destructive": [],
+    "normalized": "CREATE INDEX idx_t_a\n  ON t (a)",
+    "fingerprint": "77fc7ef08cec82ec"
+   },
+   {
+    "sql": "CREATE INDEX CONCURRENTLY i ON t (a, b) WHERE c",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "IndexStmt"
+    ],
+    "destructive": [],
+    "normalized": "CREATE INDEX CONCURRENTLY i\n  ON t (a\n      , b)\n  WHERE c",
+    "fingerprint": "986eff1f7b156562"
+   },
+   {
+    "sql": "DROP TABLE t",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "DropStmt"
+    ],
+    "destructive": [
+     "DROP TABLE"
+    ],
+    "normalized": "DROP TABLE t",
+    "fingerprint": "02c6443d097a5792"
+   },
+   {
+    "sql": "DROP INDEX i",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "DropStmt"
+    ],
+    "destructive": [
+     "DROP INDEX"
+    ],
+    "normalized": "DROP INDEX i",
+    "fingerprint": "078142e4d25796f2"
+   },
+   {
+    "sql": "DROP VIEW v",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "DropStmt"
+    ],
+    "destructive": [
+     "DROP VIEW"
+    ],
+    "normalized": "DROP VIEW v",
+    "fingerprint": "29839237e52e80f4"
+   },
+   {
+    "sql": "DROP SCHEMA s CASCADE",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "DropStmt"
+    ],
+    "destructive": [
+     "DROP SCHEMA"
+    ],
+    "normalized": "DROP SCHEMA s CASCADE",
+    "fingerprint": "8910f9d39d24f768"
+   },
+   {
+    "sql": "TRUNCATE t",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "TruncateStmt"
+    ],
+    "destructive": [
+     "TRUNCATE"
+    ],
+    "normalized": "TRUNCATE TABLE t",
+    "fingerprint": "ccf747be8e4b358b"
+   },
+   {
+    "sql": "TRUNCATE a, b",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "TruncateStmt"
+    ],
+    "destructive": [
+     "TRUNCATE"
+    ],
+    "normalized": "TRUNCATE TABLE a, b",
+    "fingerprint": "31cc5e1bcf19fda7"
+   },
+   {
+    "sql": "DELETE FROM t",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "DeleteStmt"
+    ],
+    "destructive": [
+     "DELETE without WHERE (deletes every row)"
+    ],
+    "normalized": "DELETE FROM t",
+    "fingerprint": "2441c40e033aca72"
+   },
+   {
+    "sql": "DELETE FROM t WHERE id = 1",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "DeleteStmt"
+    ],
+    "destructive": [],
+    "normalized": "DELETE FROM t\nWHERE id = 1",
+    "fingerprint": "1dcf1bb1f013d569"
+   },
+   {
+    "sql": "UPDATE t SET a = 1",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "UpdateStmt"
+    ],
+    "destructive": [
+     "UPDATE without WHERE (rewrites every row)"
+    ],
+    "normalized": "UPDATE t\nSET a = 1",
+    "fingerprint": "f88d91914ea4c50b"
+   },
+   {
+    "sql": "UPDATE t SET a = 1 WHERE b = 2",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "UpdateStmt"
+    ],
+    "destructive": [],
+    "normalized": "UPDATE t\nSET a = 1\nWHERE b = 2",
+    "fingerprint": "e08ea12a2f2eed31"
+   },
+   {
+    "sql": "ALTER TABLE t DROP COLUMN c",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "AlterTableStmt"
+    ],
+    "destructive": [
+     "ALTER TABLE DropColumn"
+    ],
+    "normalized": "ALTER TABLE t DROP COLUMN c",
+    "fingerprint": "563618ac89f929ce"
+   },
+   {
+    "sql": "ALTER TABLE t ALTER COLUMN c TYPE bigint",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "AlterTableStmt"
+    ],
+    "destructive": [
+     "ALTER TABLE AlterColumnType"
+    ],
+    "normalized": "ALTER TABLE t ALTER COLUMN c TYPE bigint",
+    "fingerprint": "88b029ec5c78854f"
+   },
+   {
+    "sql": "ALTER TABLE t ADD COLUMN c int",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "AlterTableStmt"
+    ],
+    "destructive": [],
+    "normalized": "ALTER TABLE t ADD COLUMN c integer",
+    "fingerprint": "ebb486c64f428fc6"
+   },
+   {
+    "sql": "ALTER TABLE t DROP CONSTRAINT k",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "AlterTableStmt"
+    ],
+    "destructive": [
+     "ALTER TABLE DropConstraint"
+    ],
+    "normalized": "ALTER TABLE t DROP CONSTRAINT k",
+    "fingerprint": "eb4c99e09e7382ff"
+   },
+   {
+    "sql": "ALTER TABLE t ALTER COLUMN c DROP NOT NULL",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "AlterTableStmt"
+    ],
+    "destructive": [
+     "ALTER TABLE DropNotNull"
+    ],
+    "normalized": "ALTER TABLE t ALTER COLUMN c DROP NOT NULL ",
+    "fingerprint": "f8844fcb3fd62505"
+   },
+   {
+    "sql": "ALTER TABLE t ADD COLUMN c int, DROP COLUMN d",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "AlterTableStmt"
+    ],
+    "destructive": [
+     "ALTER TABLE DropColumn"
+    ],
+    "normalized": "ALTER TABLE t\n    ADD COLUMN c integer\n  , DROP COLUMN d",
+    "fingerprint": "7e769c5dafa25fef"
+   },
+   {
+    "sql": "ALTER SYSTEM SET work_mem = '64MB'",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "AlterSystemStmt"
+    ],
+    "destructive": [],
+    "normalized": "ALTER SYSTEM SET work_mem TO '64MB'",
+    "fingerprint": "9bfbe3a5792f0b81"
+   },
+   {
+    "sql": "SET work_mem = '64MB'",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "VariableSetStmt"
+    ],
+    "destructive": [],
+    "normalized": "SET work_mem TO '64MB'",
+    "fingerprint": "8a6e71e5b3e06483"
+   },
+   {
+    "sql": "VACUUM ANALYZE t",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "VacuumStmt"
+    ],
+    "destructive": [],
+    "normalized": "VACUUM (ANALYZE) t",
+    "fingerprint": "e89279715fc612be"
+   },
+   {
+    "sql": "EXPLAIN (ANALYZE, BUFFERS) SELECT 1",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "ExplainStmt"
+    ],
+    "destructive": [],
+    "normalized": "EXPLAIN (analyze\n       , buffers)\n  SELECT 1",
+    "fingerprint": "a026d42dd2a71465"
+   },
+   {
+    "sql": "INSERT INTO t (a) VALUES (1)",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "InsertStmt"
+    ],
+    "destructive": [],
+    "normalized": "INSERT INTO t (a)\nVALUES (1)",
+    "fingerprint": "f2a71749952ec74c"
+   },
+   {
+    "sql": "INSERT INTO t SELECT * FROM u ON CONFLICT DO NOTHING",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "InsertStmt"
+    ],
+    "destructive": [],
+    "normalized": "INSERT INTO t\nSELECT *\nFROM u\nON CONFLICT DO NOTHING",
+    "fingerprint": "7334d844edd87da6"
+   },
+   {
+    "sql": "BEGIN; DROP TABLE a; DELETE FROM b; COMMIT;",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "TransactionStmt",
+     "DropStmt",
+     "DeleteStmt",
+     "TransactionStmt"
+    ],
+    "destructive": [
+     "DROP TABLE",
+     "DELETE without WHERE (deletes every row)"
+    ],
+    "normalized": "BEGIN;\n\nDROP TABLE a;\n\nDELETE FROM b;\n\nCOMMIT",
+    "fingerprint": "2ca43e3a1d19b75a"
+   },
+   {
+    "sql": "SELECT 1; SELECT 2",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "SelectStmt",
+     "SelectStmt"
+    ],
+    "destructive": [],
+    "normalized": "SELECT 1;\n\nSELECT 2",
+    "fingerprint": "0bb991a7406ad1b5"
+   },
+   {
+    "sql": "CREATE TABLE t (id serial PRIMARY KEY, n text)",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "CreateStmt"
+    ],
+    "destructive": [],
+    "normalized": "CREATE TABLE t (\n    id serial PRIMARY KEY\n  , n text\n)",
+    "fingerprint": "b7e7db5c38e9e249"
+   },
+   {
+    "sql": "WITH c AS (SELECT 1) SELECT * FROM c",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "SelectStmt"
+    ],
+    "destructive": [],
+    "normalized": "WITH c AS (\n       SELECT 1\n     )\n  SELECT *\n  FROM c",
+    "fingerprint": "f0f66634eef28d46"
+   },
+   {
+    "sql": "SELEC 1",
+    "ok": false,
+    "error": "parse error: syntax error at or near \"SELEC\", at index 0",
+    "statement_types": [],
+    "destructive": [],
+    "normalized": null,
+    "fingerprint": null
+   },
+   {
+    "sql": "SELECT FROM WHERE",
+    "ok": false,
+    "error": "parse error: syntax error at or near \"WHERE\", at index 12",
+    "statement_types": [],
+    "destructive": [],
+    "normalized": null,
+    "fingerprint": null
+   },
+   {
+    "sql": "SELECT * FROM",
+    "ok": false,
+    "error": "parse error: syntax error at end of input",
+    "statement_types": [],
+    "destructive": [],
+    "normalized": null,
+    "fingerprint": null
+   },
+   {
+    "sql": "CREATE INDEX ON",
+    "ok": false,
+    "error": "parse error: syntax error at end of input",
+    "statement_types": [],
+    "destructive": [],
+    "normalized": null,
+    "fingerprint": null
+   },
+   {
+    "sql": "DROP",
+    "ok": false,
+    "error": "parse error: syntax error at end of input",
+    "statement_types": [],
+    "destructive": [],
+    "normalized": null,
+    "fingerprint": null
+   },
+   {
+    "sql": "",
+    "ok": false,
+    "error": "empty SQL",
+    "statement_types": [],
+    "destructive": [],
+    "normalized": null,
+    "fingerprint": "d8d13f8b2da6c9ad"
+   },
+   {
+    "sql": "   ",
+    "ok": false,
+    "error": "empty SQL",
+    "statement_types": [],
+    "destructive": [],
+    "normalized": null,
+    "fingerprint": "d8d13f8b2da6c9ad"
+   },
+   {
+    "sql": "-- only a comment",
+    "ok": false,
+    "error": "no SQL statements (only comments?)",
+    "statement_types": [],
+    "destructive": [],
+    "normalized": null,
+    "fingerprint": "d8d13f8b2da6c9ad"
+   },
+   {
+    "sql": "/* nothing */ ;",
+    "ok": false,
+    "error": "no SQL statements (only comments?)",
+    "statement_types": [],
+    "destructive": [],
+    "normalized": null,
+    "fingerprint": "d8d13f8b2da6c9ad"
+   },
+   {
+    "sql": ";",
+    "ok": false,
+    "error": "no SQL statements (only comments?)",
+    "statement_types": [],
+    "destructive": [],
+    "normalized": null,
+    "fingerprint": "d8d13f8b2da6c9ad"
+   },
+   {
+    "sql": "SELECT 'unterminated",
+    "ok": false,
+    "error": "parse error: unterminated quoted string at or near \"'unterminated\", at index 7",
+    "statement_types": [],
+    "destructive": [],
+    "normalized": null,
+    "fingerprint": null
+   },
+   {
+    "sql": "SELECT \u00e9 FROM caf\u00e9",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "SelectStmt"
+    ],
+    "destructive": [],
+    "normalized": "SELECT \"\u00e9\"\nFROM \"caf\u00e9\"",
+    "fingerprint": "5063f590f27d0239"
+   },
+   {
+    "sql": "COMMENT ON TABLE t IS 'x'",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "CommentStmt"
+    ],
+    "destructive": [],
+    "normalized": "COMMENT ON TABLE t\n  IS 'x'",
+    "fingerprint": "f89f8134039bd8ff"
+   },
+   {
+    "sql": "GRANT SELECT ON t TO r",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "GrantStmt"
+    ],
+    "destructive": [],
+    "normalized": "GRANT SELECT\n  ON TABLE t\n  TO r",
+    "fingerprint": "f86b23019e03710a"
+   },
+   {
+    "sql": "CREATE EXTENSION IF NOT EXISTS pg_stat_statements",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "CreateExtensionStmt"
+    ],
+    "destructive": [],
+    "normalized": "CREATE EXTENSION IF NOT EXISTS pg_stat_statements",
+    "fingerprint": "034889abb547310a"
+   },
+   {
+    "sql": "DROP TABLE IF EXISTS a, b CASCADE",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "DropStmt"
+    ],
+    "destructive": [
+     "DROP TABLE"
+    ],
+    "normalized": "DROP TABLE IF EXISTS a\n                   , b CASCADE",
+    "fingerprint": "268b905d7f8d5525"
+   },
+   {
+    "sql": "CREATE OR REPLACE VIEW v AS SELECT 1",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "ViewStmt"
+    ],
+    "destructive": [],
+    "normalized": "CREATE OR REPLACE VIEW v\n  AS SELECT 1",
+    "fingerprint": "f2b5bb2b72bba4c9"
+   },
+   {
+    "sql": "REINDEX TABLE t",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "ReindexStmt"
+    ],
+    "destructive": [],
+    "normalized": "REINDEX TABLE t",
+    "fingerprint": "9cec24fa5575bbbf"
+   },
+   {
+    "sql": "ANALYZE",
+    "ok": true,
+    "error": null,
+    "statement_types": [
+     "VacuumStmt"
+    ],
+    "destructive": [],
+    "normalized": "ANALYZE",
+    "fingerprint": "4f76d577a70f95db"
+   }
+  ],
+  "diffs": [
+   {
+    "current": null,
+    "proposed": "CREATE INDEX i ON t (a)",
+    "diff": "--- current (none)\n+++ proposed\n@@ -0,0 +1,2 @@\n+CREATE INDEX i\n+  ON t (a)"
+   },
+   {
+    "current": "CREATE INDEX i ON t (a)",
+    "proposed": "CREATE INDEX i ON t (a, b)",
+    "diff": "--- current\n+++ proposed\n@@ -1,2 +1,3 @@\n CREATE INDEX i\n-  ON t (a)\n+  ON t (a\n+      , b)"
+   },
+   {
+    "current": "select 1",
+    "proposed": "SELECT   1",
+    "diff": "(no changes)"
+   },
+   {
+    "current": "SELECT 1",
+    "proposed": "SELECT 1",
+    "diff": "(no changes)"
+   },
+   {
+    "current": null,
+    "proposed": "not sql at all",
+    "diff": "--- current (none)\n+++ proposed\n@@ -0,0 +1 @@\n+not sql at all"
+   },
+   {
+    "current": "ALTER TABLE t ADD COLUMN c int",
+    "proposed": "ALTER TABLE t ADD COLUMN c bigint",
+    "diff": "--- current\n+++ proposed\n@@ -1 +1 @@\n-ALTER TABLE t ADD COLUMN c integer\n+ALTER TABLE t ADD COLUMN c bigint"
+   },
+   {
+    "current": "",
+    "proposed": "SELECT a, b, c FROM t WHERE x > 1",
+    "diff": "--- current (none)\n+++ proposed\n@@ -0,0 +1,5 @@\n+SELECT a\n+     , b\n+     , c\n+FROM t\n+WHERE x > 1"
+   },
+   {
+    "current": "l1\nl2\nl3\nl4\nl5\nl6\nl7\nl8\nl9\nl10",
+    "proposed": "l1\nl2\nl3\nl4\nX5\nl6\nl7\nl8\nl9\nl10",
+    "diff": "--- current\n+++ proposed\n@@ -2,7 +2,7 @@\n l2\n l3\n l4\n-l5\n+X5\n l6\n l7\n l8"
+   },
+   {
+    "current": "a\nb\nc",
+    "proposed": "a\nc",
+    "diff": "--- current\n+++ proposed\n@@ -1,3 +1,2 @@\n a\n-b\n c"
+   },
+   {
+    "current": "a  \nb",
+    "proposed": "a\nb\nc  ",
+    "diff": "--- current\n+++ proposed\n@@ -1,2 +1,3 @@\n a\n b\n+c"
+   },
+   {
+    "current": "x\ny\nz",
+    "proposed": "q",
+    "diff": "--- current\n+++ proposed\n@@ -1,3 +1 @@\n-x\n-y\n-z\n+q"
+   },
+   {
+    "current": "1\n2\n3\n4\n5\n6\n7\n8\n9\n10\n11\n12\n13\n14",
+    "proposed": "0\n1\n2\n3\n4\n5\n6\nSEVEN\n8\n9\n10\n11\n12\n13\n14\n15",
+    "diff": "--- current\n+++ proposed\n@@ -1,10 +1,11 @@\n+0\n 1\n 2\n 3\n 4\n 5\n 6\n-7\n+SEVEN\n 8\n 9\n 10\n@@ -12,3 +13,4 @@\n 12\n 13\n 14\n+15"
+   }
+  ]
+ },
+ "pgss": {
+  "rows": [
+   {
+    "query": "SELECT * FROM users WHERE id = $1",
+    "calls": 100,
+    "total_exec_time_ms": 250.5,
+    "mean_exec_time_ms": 2.505,
+    "stddev_exec_time_ms": 1.25,
+    "min_exec_time_ms": 0.5,
+    "max_exec_time_ms": 20.0,
+    "rows": 100,
+    "shared_blks_hit": 900,
+    "shared_blks_read": 100,
+    "queryid": 11,
+    "dbid": 5,
+    "userid": 10
+   },
+   {
+    "query": "SELECT * FROM users WHERE id = 42",
+    "calls": 50,
+    "total_exec_time_ms": 100.0,
+    "mean_exec_time_ms": 2.0,
+    "stddev_exec_time_ms": 0.5,
+    "min_exec_time_ms": 1.0,
+    "max_exec_time_ms": 5.0,
+    "rows": 50,
+    "shared_blks_hit": 400,
+    "shared_blks_read": 20,
+    "queryid": 12,
+    "dbid": 5,
+    "userid": 10
+   },
+   {
+    "query": "UPDATE t SET a = $1 WHERE b = $2",
+    "calls": 10,
+    "total_exec_time_ms": 90.0,
+    "mean_exec_time_ms": 9.0,
+    "stddev_exec_time_ms": 3.0,
+    "min_exec_time_ms": 4.0,
+    "max_exec_time_ms": 15.0,
+    "rows": 10,
+    "shared_blks_hit": 30,
+    "shared_blks_read": 5,
+    "queryid": 13,
+    "dbid": 5,
+    "userid": 10
+   },
+   {
+    "query": "INSERT INTO log (m) VALUES ($1)",
+    "calls": 1000,
+    "total_exec_time_ms": 50.0,
+    "mean_exec_time_ms": 0.05,
+    "stddev_exec_time_ms": 0.01,
+    "min_exec_time_ms": 0.01,
+    "max_exec_time_ms": 0.5,
+    "rows": 1000,
+    "shared_blks_hit": 0,
+    "shared_blks_read": 0,
+    "queryid": 14,
+    "dbid": 5,
+    "userid": 11
+   },
+   {
+    "query": "SELECT 1",
+    "calls": 1,
+    "total_exec_time_ms": 0.0,
+    "mean_exec_time_ms": 0.0,
+    "stddev_exec_time_ms": 0.0,
+    "min_exec_time_ms": 0.0,
+    "max_exec_time_ms": 0.0,
+    "rows": 1,
+    "shared_blks_hit": 0,
+    "shared_blks_read": 0,
+    "queryid": null,
+    "dbid": 5,
+    "userid": 10
+   },
+   {
+    "query": "SELECT pg_sleep($1)",
+    "calls": 3,
+    "total_exec_time_ms": 3000.0,
+    "mean_exec_time_ms": 1000.0,
+    "stddev_exec_time_ms": 0.0,
+    "min_exec_time_ms": 1000.0,
+    "max_exec_time_ms": 1000.0,
+    "rows": 3,
+    "shared_blks_hit": 0,
+    "shared_blks_read": 0,
+    "queryid": 15,
+    "dbid": 5,
+    "userid": 10
+   }
+  ],
+  "previous": [
+   {
+    "query": "SELECT * FROM users WHERE id = $1",
+    "calls": 40,
+    "total_exec_time_ms": 90.5,
+    "mean_exec_time_ms": 2.2625,
+    "stddev_exec_time_ms": 1.0,
+    "min_exec_time_ms": 0.5,
+    "max_exec_time_ms": 18.0,
+    "rows": 40,
+    "shared_blks_hit": 300,
+    "shared_blks_read": 40,
+    "queryid": 11,
+    "dbid": 5,
+    "userid": 10
+   },
+   {
+    "query": "UPDATE t SET a = $1 WHERE b = $2",
+    "calls": 10,
+    "total_exec_time_ms": 90.0,
+    "mean_exec_time_ms": 9.0,
+    "stddev_exec_time_ms": 3.0,
+    "min_exec_time_ms": 4.0,
+    "max_exec_time_ms": 15.0,
+    "rows": 10,
+    "shared_blks_hit": 30,
+    "shared_blks_read": 5,
+    "queryid": 13,
+    "dbid": 5,
+    "userid": 10
+   },
+   {
+    "query": "INSERT INTO log (m) VALUES ($1)",
+    "calls": 5000,
+    "total_exec_time_ms": 900.0,
+    "mean_exec_time_ms": 0.18,
+    "stddev_exec_time_ms": 0.02,
+    "min_exec_time_ms": 0.01,
+    "max_exec_time_ms": 0.9,
+    "rows": 5000,
+    "shared_blks_hit": 10,
+    "shared_blks_read": 10,
+    "queryid": 14,
+    "dbid": 5,
+    "userid": 11
+   },
+   {
+    "query": "SELECT 1",
+    "calls": 1,
+    "total_exec_time_ms": 0.0,
+    "mean_exec_time_ms": 0.0,
+    "stddev_exec_time_ms": 0.0,
+    "min_exec_time_ms": 0.0,
+    "max_exec_time_ms": 0.0,
+    "rows": 1,
+    "shared_blks_hit": 0,
+    "shared_blks_read": 0,
+    "queryid": null,
+    "dbid": 5,
+    "userid": 10
+   }
+  ],
+  "delta": [
+   {
+    "query": "SELECT * FROM users WHERE id = $1",
+    "calls": 60,
+    "total_exec_time_ms": 160.0,
+    "mean_exec_time_ms": 2.6666666666666665,
+    "stddev_exec_time_ms": 1.368268877897258,
+    "min_exec_time_ms": 0.5,
+    "max_exec_time_ms": 20.0,
+    "rows": 60,
+    "shared_blks_hit": 600,
+    "shared_blks_read": 60,
+    "queryid": 11,
+    "dbid": 5,
+    "userid": 10
+   },
+   {
+    "query": "SELECT * FROM users WHERE id = 42",
+    "calls": 50,
+    "total_exec_time_ms": 100.0,
+    "mean_exec_time_ms": 2.0,
+    "stddev_exec_time_ms": 0.5,
+    "min_exec_time_ms": 1.0,
+    "max_exec_time_ms": 5.0,
+    "rows": 50,
+    "shared_blks_hit": 400,
+    "shared_blks_read": 20,
+    "queryid": 12,
+    "dbid": 5,
+    "userid": 10
+   },
+   {
+    "query": "INSERT INTO log (m) VALUES ($1)",
+    "calls": 1000,
+    "total_exec_time_ms": 50.0,
+    "mean_exec_time_ms": 0.05,
+    "stddev_exec_time_ms": 0.01,
+    "min_exec_time_ms": 0.01,
+    "max_exec_time_ms": 0.5,
+    "rows": 1000,
+    "shared_blks_hit": 0,
+    "shared_blks_read": 0,
+    "queryid": 14,
+    "dbid": 5,
+    "userid": 11
+   },
+   {
+    "query": "SELECT pg_sleep($1)",
+    "calls": 3,
+    "total_exec_time_ms": 3000.0,
+    "mean_exec_time_ms": 1000.0,
+    "stddev_exec_time_ms": 0.0,
+    "min_exec_time_ms": 1000.0,
+    "max_exec_time_ms": 1000.0,
+    "rows": 3,
+    "shared_blks_hit": 0,
+    "shared_blks_read": 0,
+    "queryid": 15,
+    "dbid": 5,
+    "userid": 10
+   }
+  ],
+  "delta_none": [
+   {
+    "query": "SELECT * FROM users WHERE id = $1",
+    "calls": 100,
+    "total_exec_time_ms": 250.5,
+    "mean_exec_time_ms": 2.505,
+    "stddev_exec_time_ms": 1.25,
+    "min_exec_time_ms": 0.5,
+    "max_exec_time_ms": 20.0,
+    "rows": 100,
+    "shared_blks_hit": 900,
+    "shared_blks_read": 100,
+    "queryid": 11,
+    "dbid": 5,
+    "userid": 10
+   },
+   {
+    "query": "SELECT * FROM users WHERE id = 42",
+    "calls": 50,
+    "total_exec_time_ms": 100.0,
+    "mean_exec_time_ms": 2.0,
+    "stddev_exec_time_ms": 0.5,
+    "min_exec_time_ms": 1.0,
+    "max_exec_time_ms": 5.0,
+    "rows": 50,
+    "shared_blks_hit": 400,
+    "shared_blks_read": 20,
+    "queryid": 12,
+    "dbid": 5,
+    "userid": 10
+   },
+   {
+    "query": "UPDATE t SET a = $1 WHERE b = $2",
+    "calls": 10,
+    "total_exec_time_ms": 90.0,
+    "mean_exec_time_ms": 9.0,
+    "stddev_exec_time_ms": 3.0,
+    "min_exec_time_ms": 4.0,
+    "max_exec_time_ms": 15.0,
+    "rows": 10,
+    "shared_blks_hit": 30,
+    "shared_blks_read": 5,
+    "queryid": 13,
+    "dbid": 5,
+    "userid": 10
+   },
+   {
+    "query": "INSERT INTO log (m) VALUES ($1)",
+    "calls": 1000,
+    "total_exec_time_ms": 50.0,
+    "mean_exec_time_ms": 0.05,
+    "stddev_exec_time_ms": 0.01,
+    "min_exec_time_ms": 0.01,
+    "max_exec_time_ms": 0.5,
+    "rows": 1000,
+    "shared_blks_hit": 0,
+    "shared_blks_read": 0,
+    "queryid": 14,
+    "dbid": 5,
+    "userid": 11
+   },
+   {
+    "query": "SELECT 1",
+    "calls": 1,
+    "total_exec_time_ms": 0.0,
+    "mean_exec_time_ms": 0.0,
+    "stddev_exec_time_ms": 0.0,
+    "min_exec_time_ms": 0.0,
+    "max_exec_time_ms": 0.0,
+    "rows": 1,
+    "shared_blks_hit": 0,
+    "shared_blks_read": 0,
+    "queryid": null,
+    "dbid": 5,
+    "userid": 10
+   },
+   {
+    "query": "SELECT pg_sleep($1)",
+    "calls": 3,
+    "total_exec_time_ms": 3000.0,
+    "mean_exec_time_ms": 1000.0,
+    "stddev_exec_time_ms": 0.0,
+    "min_exec_time_ms": 1000.0,
+    "max_exec_time_ms": 1000.0,
+    "rows": 3,
+    "shared_blks_hit": 0,
+    "shared_blks_read": 0,
+    "queryid": 15,
+    "dbid": 5,
+    "userid": 10
+   }
+  ],
+  "snapshots": {
+   "all": [
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2026-01-02T03:04:05",
+     "window_end": "2026-03-04T05:06:07.890123",
+     "query_fingerprint": "SELECT PG_SLEEP(?)",
+     "query_type": "SELECT",
+     "query_source": "postgres",
+     "example_query": "SELECT pg_sleep($1)",
+     "execution_count": 3,
+     "total_execution_time_ms": 3000.0,
+     "avg_execution_time_ms": 1000.0,
+     "p50_latency_ms": 1000.0,
+     "p95_latency_ms": 1000.0,
+     "p99_latency_ms": 1000.0,
+     "max_latency_ms": 1000.0,
+     "min_latency_ms": 1000.0,
+     "avg_rows_returned": 1.0,
+     "avg_rows_scanned": null,
+     "avg_buffer_hits": 0.0,
+     "avg_buffer_misses": 0.0,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 3000.0
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2026-01-02T03:04:05",
+     "window_end": "2026-03-04T05:06:07.890123",
+     "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+     "query_type": "SELECT",
+     "query_source": "postgres",
+     "example_query": "SELECT * FROM users WHERE id = $1",
+     "execution_count": 150,
+     "total_execution_time_ms": 350.5,
+     "avg_execution_time_ms": 2.3366666666666664,
+     "p50_latency_ms": 2.3366666666666664,
+     "p95_latency_ms": 4.12485977009227,
+     "p99_latency_ms": 4.865139103486091,
+     "max_latency_ms": 20.0,
+     "min_latency_ms": 0.5,
+     "avg_rows_returned": 1.0,
+     "avg_rows_scanned": null,
+     "avg_buffer_hits": 8.666666666666666,
+     "avg_buffer_misses": 0.8,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 350.49999999999994
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2026-01-02T03:04:05",
+     "window_end": "2026-03-04T05:06:07.890123",
+     "query_fingerprint": "UPDATE T SET A = ? WHERE B = ?",
+     "query_type": "UPDATE",
+     "query_source": "postgres",
+     "example_query": "UPDATE t SET a = $1 WHERE b = $2",
+     "execution_count": 10,
+     "total_execution_time_ms": 90.0,
+     "avg_execution_time_ms": 9.0,
+     "p50_latency_ms": 9.0,
+     "p95_latency_ms": 13.935,
+     "p99_latency_ms": 15.0,
+     "max_latency_ms": 15.0,
+     "min_latency_ms": 4.0,
+     "avg_rows_returned": 1.0,
+     "avg_rows_scanned": null,
+     "avg_buffer_hits": 3.0,
+     "avg_buffer_misses": 0.5,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 90.0
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2026-01-02T03:04:05",
+     "window_end": "2026-03-04T05:06:07.890123",
+     "query_fingerprint": "INSERT INTO LOG (M) VALUES (?)",
+     "query_type": "INSERT",
+     "query_source": "postgres",
+     "example_query": "INSERT INTO log (m) VALUES ($1)",
+     "execution_count": 1000,
+     "total_execution_time_ms": 50.0,
+     "avg_execution_time_ms": 0.05,
+     "p50_latency_ms": 0.05,
+     "p95_latency_ms": 0.06645000000000002,
+     "p99_latency_ms": 0.07326000000000003,
+     "max_latency_ms": 0.5,
+     "min_latency_ms": 0.01,
+     "avg_rows_returned": 1.0,
+     "avg_rows_scanned": null,
+     "avg_buffer_hits": 0.0,
+     "avg_buffer_misses": 0.0,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 50.0
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2026-01-02T03:04:05",
+     "window_end": "2026-03-04T05:06:07.890123",
+     "query_fingerprint": "SELECT ?",
+     "query_type": "SELECT",
+     "query_source": "postgres",
+     "example_query": "SELECT 1",
+     "execution_count": 1,
+     "total_execution_time_ms": 0.0,
+     "avg_execution_time_ms": 0.0,
+     "p50_latency_ms": 0.0,
+     "p95_latency_ms": 0.0,
+     "p99_latency_ms": 0.0,
+     "max_latency_ms": 0.0,
+     "min_latency_ms": 0.0,
+     "avg_rows_returned": 1.0,
+     "avg_rows_scanned": null,
+     "avg_buffer_hits": 0.0,
+     "avg_buffer_misses": 0.0,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 0.0
+    }
+   ],
+   "min50": [
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2026-01-02T03:04:05",
+     "window_end": "2026-03-04T05:06:07.890123",
+     "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+     "query_type": "SELECT",
+     "query_source": "postgres",
+     "example_query": "SELECT * FROM users WHERE id = $1",
+     "execution_count": 150,
+     "total_execution_time_ms": 350.5,
+     "avg_execution_time_ms": 2.3366666666666664,
+     "p50_latency_ms": 2.3366666666666664,
+     "p95_latency_ms": 4.12485977009227,
+     "p99_latency_ms": 4.865139103486091,
+     "max_latency_ms": 20.0,
+     "min_latency_ms": 0.5,
+     "avg_rows_returned": 1.0,
+     "avg_rows_scanned": null,
+     "avg_buffer_hits": 8.666666666666666,
+     "avg_buffer_misses": 0.8,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 350.49999999999994
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2026-01-02T03:04:05",
+     "window_end": "2026-03-04T05:06:07.890123",
+     "query_fingerprint": "INSERT INTO LOG (M) VALUES (?)",
+     "query_type": "INSERT",
+     "query_source": "postgres",
+     "example_query": "INSERT INTO log (m) VALUES ($1)",
+     "execution_count": 1000,
+     "total_execution_time_ms": 50.0,
+     "avg_execution_time_ms": 0.05,
+     "p50_latency_ms": 0.05,
+     "p95_latency_ms": 0.06645000000000002,
+     "p99_latency_ms": 0.07326000000000003,
+     "max_latency_ms": 0.5,
+     "min_latency_ms": 0.01,
+     "avg_rows_returned": 1.0,
+     "avg_rows_scanned": null,
+     "avg_buffer_hits": 0.0,
+     "avg_buffer_misses": 0.0,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 50.0
+    }
+   ],
+   "delta": [
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2026-01-02T03:04:05",
+     "window_end": "2026-03-04T05:06:07.890123",
+     "query_fingerprint": "SELECT PG_SLEEP(?)",
+     "query_type": "SELECT",
+     "query_source": "postgres",
+     "example_query": "SELECT pg_sleep($1)",
+     "execution_count": 3,
+     "total_execution_time_ms": 3000.0,
+     "avg_execution_time_ms": 1000.0,
+     "p50_latency_ms": 1000.0,
+     "p95_latency_ms": 1000.0,
+     "p99_latency_ms": 1000.0,
+     "max_latency_ms": 1000.0,
+     "min_latency_ms": 1000.0,
+     "avg_rows_returned": 1.0,
+     "avg_rows_scanned": null,
+     "avg_buffer_hits": 0.0,
+     "avg_buffer_misses": 0.0,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 3000.0
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2026-01-02T03:04:05",
+     "window_end": "2026-03-04T05:06:07.890123",
+     "query_fingerprint": "SELECT * FROM USERS WHERE ID = ?",
+     "query_type": "SELECT",
+     "query_source": "postgres",
+     "example_query": "SELECT * FROM users WHERE id = $1",
+     "execution_count": 110,
+     "total_execution_time_ms": 260.0,
+     "avg_execution_time_ms": 2.3636363636363638,
+     "p50_latency_ms": 2.3636363636363638,
+     "p95_latency_ms": 4.199125588165508,
+     "p99_latency_ms": 4.958984653152953,
+     "max_latency_ms": 20.0,
+     "min_latency_ms": 0.5,
+     "avg_rows_returned": 1.0,
+     "avg_rows_scanned": null,
+     "avg_buffer_hits": 9.090909090909092,
+     "avg_buffer_misses": 0.7272727272727273,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 260.0
+    },
+    {
+     "snapshot_timestamp": "2026-03-04T05:06:07.890123",
+     "window_start": "2026-01-02T03:04:05",
+     "window_end": "2026-03-04T05:06:07.890123",
+     "query_fingerprint": "INSERT INTO LOG (M) VALUES (?)",
+     "query_type": "INSERT",
+     "query_source": "postgres",
+     "example_query": "INSERT INTO log (m) VALUES ($1)",
+     "execution_count": 1000,
+     "total_execution_time_ms": 50.0,
+     "avg_execution_time_ms": 0.05,
+     "p50_latency_ms": 0.05,
+     "p95_latency_ms": 0.06645000000000002,
+     "p99_latency_ms": 0.07326000000000003,
+     "max_latency_ms": 0.5,
+     "min_latency_ms": 0.01,
+     "avg_rows_returned": 1.0,
+     "avg_rows_scanned": null,
+     "avg_buffer_hits": 0.0,
+     "avg_buffer_misses": 0.0,
+     "error_count": 0,
+     "error_rate": 0.0,
+     "impact_score": 50.0
+    }
+   ]
+  }
+ }
+}

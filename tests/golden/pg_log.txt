@@ -1,0 +1,10 @@
+2025-01-09 12:34:56.789 EST [12345] LOG:  duration: 12.3 ms  statement: SELECT id
+FROM users
+WHERE active = true
+2025-01-09 12:35:00.000 UTC [12346] LOG:  duration: 1.0 ms  execute <unnamed>: SELECT 1
+garbage line
+2025-01-09 12:35:01.500 UTC [12346] LOG:  connection received
+2025-01-09 12:35:02.250 +01 [1] LOG:  duration: 2000 ms  statement:   
+2025-01-09 12:36:00.001 UTC [2] LOG:  duration: 7.5 ms  statement: UPDATE t SET a = 1;
+2025-01-09 12:37:00.123456 UTC [2] LOG:  duration: 7.5 ms  statement: SELECT 2
+2025-01-09 12:38:00.000 utc [3] ERROR:  duration: 0.25 ms  execute S_1: SELECT é

@@ -1,0 +1,8 @@
+captured_at,queryid,dbid,userid,query_fingerprint,query_type,query,calls,total_exec_time_ms,mean_exec_time_ms,stddev_exec_time_ms,min_exec_time_ms,max_exec_time_ms,rows,shared_blks_hit,shared_blks_read
+2026-01-01T00:00:00,11,5,10,SELECT * FROM USERS WHERE ID = ?,SELECT,SELECT * FROM users WHERE id = $1,100,250.5,2.505,1.25,0.5,20.0,100,900,100
+2026-01-01T00:00:00,15,5,10,SELECT ?,SELECT,"select
+  1",1,0.0,0.0,0.0,0.0,0.0,1,0,0
+2026-01-01T00:00:00,,5,11,"INSERT INTO LOG (M) VALUES (?), (?)",INSERT,"INSERT INTO log (m) VALUES ($1), (',""quoted""')",1000,50.0,0.05,0.01,0.01,0.5,1000,0,0
+2026-01-02T12:30:15.250000,11,5,10,SELECT * FROM USERS WHERE ID = ?,SELECT,SELECT * FROM users WHERE id = $1,100,250.5,2.505,1.25,0.5,20.0,100,900,100
+2026-01-02T12:30:15.250000,,5,11,"INSERT INTO LOG (M) VALUES (?), (?)",INSERT,"INSERT INTO log (m) VALUES ($1), (',""quoted""')",1000,50.0,0.05,0.01,0.01,0.5,1000,0,0
+2026-01-10T00:00:00,11,5,10,SELECT * FROM USERS WHERE ID = ?,SELECT,SELECT * FROM users WHERE id = $1,100,250.5,2.505,1.25,0.5,20.0,100,900,100

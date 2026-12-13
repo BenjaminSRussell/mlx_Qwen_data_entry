@@ -1,0 +1,66 @@
+{"timestamp": "2025-05-01T12:20:09", "query": "SELECT * FROM users WHERE id = 404", "duration_ms": 65.093, "rows_returned": 4, "rows_scanned": 420, "success": true}
+{"timestamp": "2025-05-01T12:23:37", "query": "SELECT * FROM users WHERE id = 59", "duration_ms": 90.97, "rows_returned": 13, "rows_scanned": 19, "success": false}
+{"timestamp": "2025-05-01T12:26:04", "query": "SELECT * FROM users WHERE id = 246", "duration_ms": 9.071, "rows_returned": 27, "rows_scanned": 30, "success": true}
+{"timestamp": "2025-05-01T12:07:14", "query": "SELECT * FROM users WHERE id = 645", "duration_ms": 62.743, "rows_returned": 3, "rows_scanned": 295, "success": true}
+{"timestamp": "2025-05-01T12:03:14", "query": "SELECT * FROM users WHERE id = 47", "duration_ms": 55.666, "rows_returned": 8, "rows_scanned": 148, "success": true}
+{"timestamp": "2025-05-01T12:34:07", "query": "SELECT * FROM users WHERE id = 584", "duration_ms": 30.848, "rows_returned": 43, "rows_scanned": 92, "success": true}
+{"timestamp": "2025-05-01T12:36:40", "query": "SELECT * FROM users WHERE id = 192", "duration_ms": 37.24, "rows_returned": 35, "rows_scanned": 364, "success": false}
+{"timestamp": "2025-05-01T12:03:39", "query": "SELECT * FROM users WHERE id = 210", "duration_ms": 49.641, "rows_returned": 34, "rows_scanned": 218, "success": true}
+{"timestamp": "2025-05-01T12:29:37", "query": "SELECT * FROM users WHERE id = 945", "duration_ms": 45.318, "rows_returned": 19, "rows_scanned": 127, "success": true}
+{"timestamp": "2025-05-01T12:44:49", "query": "SELECT * FROM users WHERE id = 249", "duration_ms": 8.186, "rows_returned": 19, "rows_scanned": 268, "success": true}
+{"timestamp": "2025-05-01T12:21:46", "query": "SELECT * FROM users WHERE id = 459", "duration_ms": 28.794, "rows_returned": 4, "rows_scanned": 60, "success": true}
+{"timestamp": "2025-05-01T12:10:48", "query": "SELECT * FROM users WHERE id = 350", "duration_ms": 15.198, "rows_returned": 31, "rows_scanned": 215, "success": false}
+{"timestamp": "2025-05-01T12:42:04", "query": "SELECT * FROM users WHERE id = 782", "duration_ms": 55.808, "rows_returned": 20, "rows_scanned": 174, "success": true}
+{"timestamp": "2025-05-01T12:38:31", "query": "SELECT * FROM users WHERE id = 593", "duration_ms": 79.689, "rows_returned": 4, "rows_scanned": 430, "success": false}
+{"timestamp": "2025-05-01T12:17:30", "query": "SELECT * FROM users WHERE id = 713", "duration_ms": 66.415, "rows_returned": 3, "rows_scanned": 374, "success": true}
+{"timestamp": "2025-05-01T12:41:36", "query": "SELECT * FROM users WHERE id = 697", "duration_ms": 82.192, "rows_returned": 18, "rows_scanned": 366, "success": true}
+{"timestamp": "2025-05-01T12:42:22", "query": "SELECT * FROM users WHERE id = 23", "duration_ms": 94.065, "rows_returned": 22, "rows_scanned": 86, "success": true}
+{"timestamp": "2025-05-01T12:31:03", "query": "SELECT * FROM users WHERE id = 223", "duration_ms": 76.823, "rows_returned": 8, "rows_scanned": 378, "success": true}
+{"timestamp": "2025-05-01T12:25:58", "query": "SELECT * FROM users WHERE id = 892", "duration_ms": 49.651, "rows_returned": 10, "rows_scanned": 229, "success": true}
+{"timestamp": "2025-05-01T12:17:56", "query": "SELECT * FROM users WHERE id = 140", "duration_ms": 81.928, "rows_returned": 35, "rows_scanned": 142, "success": true}
+{"timestamp": "2025-05-01T12:22:43", "query": "SELECT * FROM users WHERE id = 905", "duration_ms": 38.044, "rows_returned": 14, "rows_scanned": 77, "success": false}
+{"timestamp": "2025-05-01T12:09:14", "query": "SELECT * FROM users WHERE id = 674", "duration_ms": 23.334, "rows_returned": 31, "rows_scanned": 425, "success": true}
+{"timestamp": "2025-05-01T12:16:18", "query": "SELECT * FROM users WHERE id = 4", "duration_ms": 14.568, "rows_returned": 34, "rows_scanned": 189, "success": true}
+{"timestamp": "2025-05-01T12:20:08", "query": "SELECT * FROM users WHERE id = 707", "duration_ms": 85.92, "rows_returned": 39, "rows_scanned": 335, "success": true}
+{"timestamp": "2025-05-01T12:03:29", "query": "SELECT * FROM users WHERE id = 921", "duration_ms": 87.098, "rows_returned": 43, "rows_scanned": 408, "success": true}
+{"timestamp": "2025-05-01T12:25:25", "query": "SELECT * FROM users WHERE id = 403", "duration_ms": 10.354, "rows_returned": 40, "rows_scanned": 205, "success": false}
+{"timestamp": "2025-05-01T12:04:13", "query": "SELECT * FROM users WHERE id = 451", "duration_ms": 16.23, "rows_returned": 21, "rows_scanned": 307, "success": false}
+{"timestamp": "2025-05-01T12:00:36", "query": "SELECT * FROM users WHERE id = 154", "duration_ms": 53.662, "rows_returned": 23, "rows_scanned": 314, "success": false}
+{"timestamp": "2025-05-01T12:55:13", "query": "SELECT * FROM users WHERE id = 628", "duration_ms": 37.623, "rows_returned": 40, "rows_scanned": 129, "success": true}
+{"timestamp": "2025-05-01T12:38:23", "query": "SELECT * FROM users WHERE id = 485", "duration_ms": 12.284, "rows_returned": 31, "rows_scanned": 238, "success": true}
+{"timestamp": "2025-05-01T12:19:05", "query": "SELECT * FROM users WHERE id = 147", "duration_ms": 10.219, "rows_returned": 21, "rows_scanned": 379, "success": true}
+{"timestamp": "2025-05-01T12:53:44", "query": "SELECT * FROM users WHERE id = 165", "duration_ms": 51.633, "rows_returned": 13, "rows_scanned": 486, "success": true}
+{"timestamp": "2025-05-01T12:23:09", "query": "SELECT * FROM users WHERE id = 706", "duration_ms": 54.317, "rows_returned": 1, "rows_scanned": 388, "success": true}
+{"timestamp": "2025-05-01T12:41:55", "query": "SELECT * FROM users WHERE id = 93", "duration_ms": 69.62, "rows_returned": 16, "rows_scanned": 265, "success": true}
+{"timestamp": "2025-05-01T12:10:22", "query": "SELECT * FROM users WHERE id = 790", "duration_ms": 22.279, "rows_returned": 34, "rows_scanned": 398, "success": true}
+{"timestamp": "2025-05-01T12:40:14", "query": "SELECT * FROM users WHERE id = 627", "duration_ms": 81.151, "rows_returned": 48, "rows_scanned": 436, "success": true}
+{"timestamp": "2025-05-01T12:15:52", "query": "SELECT * FROM users WHERE id = 410", "duration_ms": 73.987, "rows_returned": 14, "rows_scanned": 102, "success": true}
+{"timestamp": "2025-05-01T12:22:46", "query": "SELECT * FROM users WHERE id = 29", "duration_ms": 98.96, "rows_returned": 17, "rows_scanned": 241, "success": true}
+{"timestamp": "2025-05-01T12:44:38", "query": "SELECT * FROM users WHERE id = 979", "duration_ms": 34.428, "rows_returned": 46, "rows_scanned": 178, "success": true}
+{"timestamp": "2025-05-01T12:23:05", "query": "SELECT * FROM users WHERE id = 225", "duration_ms": 10.216, "rows_returned": 30, "rows_scanned": 100, "success": true}
+{"timestamp": "2025-05-01T12:30:39", "query": "UPDATE t SET a = 921 WHERE b = 1", "duration_ms": 61.026, "rows_returned": 0, "rows_scanned": 245, "success": true}
+{"timestamp": "2025-05-01T12:22:51", "query": "UPDATE t SET a = 658 WHERE b = 1", "duration_ms": 8.478, "rows_returned": 42, "rows_scanned": 61, "success": true}
+{"timestamp": "2025-05-01T12:50:45", "query": "UPDATE t SET a = 768 WHERE b = 1", "duration_ms": 19.932, "rows_returned": 11, "rows_scanned": 222, "success": true}
+{"timestamp": "2025-05-01T12:21:05", "query": "UPDATE t SET a = 820 WHERE b = 1", "duration_ms": 94.617, "rows_returned": 46, "rows_scanned": 202, "success": true}
+{"timestamp": "2025-05-01T12:47:05", "query": "UPDATE t SET a = 742 WHERE b = 1", "duration_ms": 15.886, "rows_returned": 8, "rows_scanned": 14, "success": true}
+{"timestamp": "2025-05-01T12:57:29", "query": "UPDATE t SET a = 825 WHERE b = 1", "duration_ms": 65.586, "rows_returned": 39, "rows_scanned": 423, "success": true}
+{"timestamp": "2025-05-01T12:30:42", "query": "UPDATE t SET a = 959 WHERE b = 1", "duration_ms": 35.041, "rows_returned": 35, "rows_scanned": 280, "success": true}
+{"timestamp": "2025-05-01T12:00:51", "query": "UPDATE t SET a = 994 WHERE b = 1", "duration_ms": 72.637, "rows_returned": 6, "rows_scanned": 269, "success": true}
+{"timestamp": "2025-05-01T12:08:27", "query": "UPDATE t SET a = 892 WHERE b = 1", "duration_ms": 19.481, "rows_returned": 13, "rows_scanned": 14, "success": true}
+{"timestamp": "2025-05-01T12:18:32", "query": "UPDATE t SET a = 246 WHERE b = 1", "duration_ms": 76.368, "rows_returned": 20, "rows_scanned": 132, "success": true}
+{"timestamp": "2025-05-01T12:53:08", "query": "UPDATE t SET a = 62 WHERE b = 1", "duration_ms": 91.002, "rows_returned": 22, "rows_scanned": 459, "success": true}
+{"timestamp": "2025-05-01T12:37:52", "query": "UPDATE t SET a = 925 WHERE b = 1", "duration_ms": 51.676, "rows_returned": 32, "rows_scanned": 66, "success": true}
+{"timestamp": "2025-05-01T12:33:32", "query": "SELECT name FROM orders WHERE total > 19", "duration_ms": 87.281, "rows_returned": 49, "rows_scanned": 93, "success": true}
+{"timestamp": "2025-05-01T12:49:51", "query": "SELECT name FROM orders WHERE total > 153", "duration_ms": 17.235, "rows_returned": 30, "rows_scanned": 316, "success": true}
+{"timestamp": "2025-05-01T12:35:03", "query": "SELECT name FROM orders WHERE total > 333", "duration_ms": 68.233, "rows_returned": 33, "rows_scanned": 284, "success": true}
+{"timestamp": "2025-05-01T12:49:06", "query": "SELECT name FROM orders WHERE total > 904", "duration_ms": 56.03, "rows_returned": 15, "rows_scanned": 97, "success": true}
+{"timestamp": "2025-05-01T12:49:06", "query": "SELECT name FROM orders WHERE total > 519", "duration_ms": 45.218, "rows_returned": 1, "rows_scanned": 389, "success": true}
+{"timestamp": "2025-05-01T12:04:28", "query": "SELECT name FROM orders WHERE total > 333", "duration_ms": 61.253, "rows_returned": 32, "rows_scanned": 310, "success": true}
+{"timestamp": "2025-05-01T12:44:17", "query": "INSERT INTO log (m) VALUES (463)", "duration_ms": 50.816, "rows_returned": 30, "rows_scanned": 259, "success": true}
+{"timestamp": "2025-05-01T12:44:33", "query": "INSERT INTO log (m) VALUES (897)", "duration_ms": 87.598, "rows_returned": 16, "rows_scanned": 472, "success": true}
+{"timestamp": "2025-05-01T12:12:53", "query": "INSERT INTO log (m) VALUES (458)", "duration_ms": 13.713, "rows_returned": 7, "rows_scanned": 200, "success": true}
+{"timestamp": "2025-05-01T12:04:42", "query": "INSERT INTO log (m) VALUES (246)", "duration_ms": 42.834, "rows_returned": 13, "rows_scanned": 342, "success": true}
+{"timestamp": "2025-05-01T12:07:57", "query": "INSERT INTO log (m) VALUES (795)", "duration_ms": 15.445, "rows_returned": 45, "rows_scanned": 329, "success": true}
+{"timestamp": "2025-05-01T12:09:16", "query": "SELECT 1 FROM rare WHERE x = 904", "duration_ms": 13.725, "rows_returned": 29, "rows_scanned": 112, "success": true}
+{"timestamp": "2025-05-01T12:06:25", "query": "SELECT 1 FROM rare WHERE x = 906", "duration_ms": 48.726, "rows_returned": 42, "rows_scanned": 426, "success": true}
+{"timestamp": "2025-04-30T09:00:00", "query": "SELECT old FROM ancient", "duration_ms": 1}

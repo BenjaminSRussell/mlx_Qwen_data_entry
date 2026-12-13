@@ -1,0 +1,94 @@
+name: Rust CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: -D warnings
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: libclang for bindgen (pg_query)
+        run: sudo apt-get update && sudo apt-get install -y libclang-dev
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: libclang for bindgen (pg_query)
+        run: sudo apt-get update && sudo apt-get install -y libclang-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install cargo-audit --locked
+      - run: cargo audit
+
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - name: libclang for bindgen (pg_query)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libclang-dev
+      - name: libclang for bindgen (pg_query)
+        if: runner.os == 'Windows'
+        shell: bash
+        run: echo 'LIBCLANG_PATH=C:\Program Files\LLVM\bin' >> "$GITHUB_ENV"
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Unit, parity (golden vs original Python) and CLI e2e tests
+        run: cargo test --locked --all-targets
+      - name: Release build
+        run: cargo build --locked --release
+      - name: End-to-end run of the real binary
+        shell: bash
+        run: bash scripts/e2e.sh target/release/qwendba
+
+  postgres:
+    # The whole suite against a real PostgreSQL 16 with pg_stat_statements preloaded (service containers can't
+    # pass server flags, so start it with docker run). The DB tests must run, not skip.
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      QWEN_DBA_TEST_DATABASE_URL: postgresql://qwen:qwen@localhost:5433/qwen_dba_test
+      QWENDBA_REQUIRE_DB: "1"
+      QWENDBA_REQUIRE_PGSS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - name: libclang for bindgen (pg_query)
+        run: sudo apt-get update && sudo apt-get install -y libclang-dev
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Start PostgreSQL 16 with pg_stat_statements preloaded
+        run: |
+          docker run -d --name pg -p 5433:5432 -e POSTGRES_USER=qwen -e POSTGRES_PASSWORD=qwen -e POSTGRES_DB=qwen_dba_test postgres:16-alpine -c shared_preload_libraries=pg_stat_statements
+          # wait over TCP: the entrypoint's init-phase server only listens on the socket
+          for i in $(seq 1 60); do docker exec -e PGPASSWORD=qwen pg psql -h 127.0.0.1 -U qwen -d qwen_dba_test -c 'select 1' >/dev/null 2>&1 && break; sleep 1; done
+          docker exec -e PGPASSWORD=qwen pg psql -h 127.0.0.1 -U qwen -d qwen_dba_test -c 'show shared_preload_libraries'
+      - name: Tests incl. data parity with the Python layer and CLI against PostgreSQL (must not skip)
+        shell: bash
+        run: cargo test --locked --all-targets -- --nocapture 2>&1 | tee test.txt && ! grep -q SKIPPED test.txt
