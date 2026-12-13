@@ -237,7 +237,7 @@ CREATE INDEX IF NOT EXISTS idx_stat_snapshots_fingerprint ON qwen_dba.stat_snaps
 CREATE TABLE IF NOT EXISTS qwen_dba.proposed_writes (
     id SERIAL PRIMARY KEY,
     proposal_id VARCHAR(100) UNIQUE NOT NULL,
-    status VARCHAR(20) NOT NULL DEFAULT 'pending',   -- pending, approved, rejected, applied, failed
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',   -- pending, approved, rejected, applying, applied, failed (applying = claimed by one apply)
     title TEXT NOT NULL,
     sql TEXT NOT NULL,                                -- proposed statement(s)
     current_sql TEXT,                                 -- current definition/statement, for the diff
@@ -256,7 +256,7 @@ CREATE TABLE IF NOT EXISTS qwen_dba.proposed_writes (
     apply_error TEXT,
     created_at TIMESTAMP NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
-    CONSTRAINT proposed_writes_status_check CHECK (status IN ('pending', 'approved', 'rejected', 'applied', 'failed')),
+    CONSTRAINT proposed_writes_status_check CHECK (status IN ('pending', 'approved', 'rejected', 'applying', 'applied', 'failed')),
     CONSTRAINT proposed_writes_reject_reason CHECK (status <> 'rejected' OR (reason IS NOT NULL AND reason <> ''))
 );
 
@@ -327,3 +327,8 @@ FROM qwen_dba.eval_results
 WHERE eval_timestamp >= NOW() - INTERVAL '90 days'
 GROUP BY DATE_TRUNC('day', eval_timestamp), eval_type
 ORDER BY eval_date DESC;
+
+-- Databases created before 'applying' existed keep the old CHECK: swap it in place (idempotent).
+ALTER TABLE qwen_dba.proposed_writes DROP CONSTRAINT IF EXISTS proposed_writes_status_check;
+ALTER TABLE qwen_dba.proposed_writes ADD CONSTRAINT proposed_writes_status_check
+    CHECK (status IN ('pending', 'approved', 'rejected', 'applying', 'applied', 'failed'));
