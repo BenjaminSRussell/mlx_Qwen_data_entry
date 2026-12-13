@@ -145,3 +145,45 @@ def test_cli_flow_with_diff_and_recommend_enqueue(ci_config, queue, tmp_path):  
     latest = q.list()[0]
     assert latest.source == "architect" and latest.recommendation_id and latest.status == "pending"
     db.execute_raw("DROP TABLE IF EXISTS public.orders")
+
+
+def test_concurrent_apply_of_the_same_proposal_writes_once(queue):
+    from qwen_dba.review import ReviewError
+
+    q, db = queue
+    p = q.propose("INSERT INTO public.review_target VALUES (1, 'a')", "seed row", confidence=0.9)
+    q.approve(p.proposal_id, "ben")
+    racing = []
+    real_factory = q.target_db_factory
+
+    def racing_factory(name):
+        # A second reviewer applies the same approved proposal after the first has checked it but
+        # before its write. The second apply must be refused, not write a second time.
+        if not racing:
+            racing.append(True)
+            with pytest.raises(ReviewError):
+                q.apply(p.proposal_id, "other", confirm=True)
+        return real_factory(name)
+
+    q.target_db_factory = racing_factory
+    applied = q.apply(p.proposal_id, "ben", confirm=True)
+    assert applied.status == "applied" and applied.applied_by == "ben"
+    assert [tuple(r) for r in rows(db)] == [(1, "a")]
+
+
+def test_reject_cannot_overwrite_an_apply_in_progress(queue):
+    from qwen_dba.review import ReviewError
+
+    q, db = queue
+    p = q.propose("INSERT INTO public.review_target VALUES (2, 'b')", "seed row", confidence=0.9)
+    q.approve(p.proposal_id, "ben")
+    real_factory = q.target_db_factory
+
+    def racing_factory(name):
+        with pytest.raises(ReviewError):
+            q.reject(p.proposal_id, "other", "changed my mind")
+        return real_factory(name)
+
+    q.target_db_factory = racing_factory
+    assert q.apply(p.proposal_id, "ben", confirm=True).status == "applied"
+    assert [tuple(r) for r in rows(db)] == [(2, "b")]

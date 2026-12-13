@@ -199,6 +199,17 @@ class ReviewQueue:
         if self.target_db_factory is None:
             raise ReviewError("no target database configured for apply")
 
+        # Claim first, in its own committed transaction: only the apply that moves the row from the
+        # state it was checked in to 'applying' may run the write. A second apply, or a reject, that
+        # races in sees 'applying' and is refused, so an approved write can never run twice.
+        with self.db.get_session() as s:
+            claimed = s.execute(text(
+                "UPDATE qwen_dba.proposed_writes SET status = 'applying', updated_at = NOW() "
+                "WHERE proposal_id = :p AND status = :old"),
+                {"p": proposal_id, "old": p.status}).rowcount
+        if claimed != 1:
+            raise ReviewError(f"{proposal_id} changed concurrently; reload and retry")
+
         target = self.target_db_factory(p.target_db)
         error = None
         try:
@@ -208,10 +219,12 @@ class ReviewQueue:
             error = str(exc).splitlines()[0][:500]
         status = "failed" if error else "applied"
         with self.db.get_session() as s:
-            s.execute(text(
+            done = s.execute(text(
                 "UPDATE qwen_dba.proposed_writes SET status = :st, applied_by = :actor, applied_at = NOW(), "
-                "apply_error = :err, updated_at = NOW() WHERE proposal_id = :p"),
-                {"st": status, "actor": actor, "err": error, "p": proposal_id})
+                "apply_error = :err, updated_at = NOW() WHERE proposal_id = :p AND status = 'applying'"),
+                {"st": status, "actor": actor, "err": error, "p": proposal_id}).rowcount
+            if done != 1:  # only this apply may finish a claim it made
+                raise ReviewError(f"{proposal_id} was not in 'applying' when the write finished")
             self._audit(s, proposal_id, "apply_failed" if error else "apply", actor, error,
                         {"from": p.status, "review_mode": self.review_mode, "destructive": p.destructive})
         result = self.get(proposal_id)
