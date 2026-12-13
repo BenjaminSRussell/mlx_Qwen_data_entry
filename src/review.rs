@@ -345,8 +345,21 @@ impl ReviewQueue {
         let Some(factory) = &self.target else {
             return refuse("no target database configured for apply");
         };
-        let target = factory(&p.target_db)?;
-        let error = match target.with_tx(|t| t.batch(&p.sql)) {
+        // Claim first, in its own committed transaction: only the apply that moves the row from the
+        // state it was checked in to 'applying' may run the write. A second apply, or a reject, that
+        // races in sees 'applying' and is refused, so an approved write can never run twice.
+        self.db.with_tx(|db| {
+            let n = db.execute(
+                "UPDATE qwen_dba.proposed_writes SET status = 'applying', updated_at = NOW() \
+                 WHERE proposal_id = $1 AND status = $2",
+                &[&id, &p.status],
+            )?;
+            if n != 1 {
+                return refuse(format!("{id} changed concurrently; reload and retry"));
+            }
+            Ok(())
+        })?;
+        let error = match factory(&p.target_db).and_then(|t| t.with_tx(|t| t.batch(&p.sql))) {
             Ok(()) => None,
             Err(e) => Some(
                 e.to_string()
@@ -360,10 +373,13 @@ impl ReviewQueue {
         };
         let status = if error.is_some() { "failed" } else { "applied" };
         self.db.with_tx(|db| {
-            db.execute(
-                "UPDATE qwen_dba.proposed_writes SET status = $1, applied_by = $2, applied_at = NOW(), apply_error = $3, updated_at = NOW() WHERE proposal_id = $4",
+            let done = db.execute(
+                "UPDATE qwen_dba.proposed_writes SET status = $1, applied_by = $2, applied_at = NOW(), apply_error = $3, updated_at = NOW() WHERE proposal_id = $4 AND status = 'applying'",
                 &[&status, &actor, &error, &id],
             )?;
+            if done != 1 {
+                return refuse(format!("{id} was not in 'applying' when the write finished"));
+            }
             let d = jtext(&json!({"from": p.status, "review_mode": self.review_mode, "destructive": p.destructive}));
             let action = if error.is_some() { "apply_failed" } else { "apply" };
             db.execute(
