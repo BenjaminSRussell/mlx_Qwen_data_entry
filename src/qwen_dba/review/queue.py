@@ -214,7 +214,8 @@ class ReviewQueue:
         error = None
         try:
             with target.get_session() as ts:
-                ts.execute(text(p.sql))
+                # Run the approved SQL literally: escape ':' so text() binds nothing (e.g. '{"k":1}').
+                ts.execute(text(p.sql.replace(":", "\\:")))
         except Exception as exc:  # the target transaction was rolled back by get_session()
             error = str(exc).splitlines()[0][:500]
         status = "failed" if error else "applied"
