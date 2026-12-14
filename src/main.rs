@@ -1,6 +1,7 @@
 use anyhow::{bail, Context, Result};
 use clap::{Parser, Subcommand};
 use qwendba::aggregator::WorkloadAggregator;
+use qwendba::architect::{create_recommendation, parse_response};
 use qwendba::db::Db;
 use qwendba::evaluators::{evaluate_rag, evaluate_slo, load_dataset, SloMetrics, SloThresholds};
 use qwendba::fingerprint::QueryFingerprinter;
@@ -12,7 +13,7 @@ use qwendba::profiler::{
     snapshots_from_pg_stat_statements, HarnessOptions, PgssSettings,
 };
 use qwendba::prompt::PromptBuilder;
-use qwendba::pyjson::{dumps, Opts};
+use qwendba::pyjson::{dumps, Opts, PyValue};
 use qwendba::review::{ProposeArgs, ReviewQueue};
 use qwendba::store;
 use qwendba::stub::generate_recommendation;
@@ -211,10 +212,24 @@ enum Cmd {
         #[arg(long, default_value_t = 0.001)]
         error_rate_threshold: f64,
     },
-    /// Stub architect: propose a reviewable EXPLAIN for the highest-impact snapshot.
+    /// Stub architect: propose a reviewable EXPLAIN for the highest-impact snapshot. With `--model-response`,
+    /// build the recommendation from a saved model reply instead, as the Qwen architect does.
     Recommend {
-        #[arg(long)]
+        #[arg(long, conflicts_with = "model_response")]
         snapshots: Option<PathBuf>,
+        /// A saved model reply: parse its JSON object and build the recommendation from it.
+        #[arg(long)]
+        model_response: Option<PathBuf>,
+        /// Recorded as `model_name` (with `--model-response`).
+        #[arg(
+            long,
+            default_value = "Qwen/Qwen2.5-7B-Instruct",
+            requires = "model_response"
+        )]
+        model_name: String,
+        /// Recorded as `model_version`, the model quantization (with `--model-response`).
+        #[arg(long, default_value = "4bit", requires = "model_response")]
+        model_version: String,
         /// Load the top snapshots from the metrics database and store the recommendation there.
         #[arg(long)]
         db: bool,
@@ -379,10 +394,45 @@ fn run() -> Result<u8> {
             }
         }
         Cmd::Recommend {
+            model_response: Some(path),
+            model_name,
+            model_version,
+            db: use_db,
+            id,
+            now,
+            ..
+        } => {
+            let text =
+                std::fs::read_to_string(&path).with_context(|| path.display().to_string())?;
+            let Some(PyValue::Dict(data)) = parse_response(&text)?.filter(PyValue::truthy) else {
+                eprintln!("Failed to parse recommendation from model response");
+                return Ok(1);
+            };
+            let id = id.unwrap_or_else(|| uuid::Uuid::new_v4().to_string());
+            let rec = match create_recommendation(
+                &data,
+                &id,
+                ts_arg(&now)?,
+                Some(&model_name),
+                Some(&model_version),
+            ) {
+                Ok(r) => r,
+                Err(e) => {
+                    eprintln!("Error generating recommendation: {}: {e}", e.class_name());
+                    return Ok(1);
+                }
+            };
+            if use_db && !store::save_recommendation(&metrics(&cli_urls)?, &rec.to_json()) {
+                return Ok(2);
+            }
+            println!("{}", rec.to_pretty());
+        }
+        Cmd::Recommend {
             snapshots: s,
             db: use_db,
             id,
             now,
+            ..
         } => {
             let snaps = if use_db {
                 store::load_recent_workload_snapshots(&metrics(&cli_urls)?, 50)?
