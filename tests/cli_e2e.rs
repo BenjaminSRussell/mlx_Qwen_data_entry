@@ -92,6 +92,42 @@ fn recommend_without_snapshots_is_the_health_check() {
 }
 
 #[test]
+fn recommend_from_model_response_prints_what_python_writes() {
+    let g: Value =
+        serde_json::from_str(&std::fs::read_to_string(golden("architect_expected.json")).unwrap())
+            .unwrap();
+    let dir = tempfile::tempdir().unwrap();
+    let reply = dir.path().join("reply.txt");
+    for i in [0, 2, 3] {
+        let case = &g["cases"][i];
+        std::fs::write(&reply, case["response"].as_str().unwrap()).unwrap();
+        let out = ok(&bin()
+            .arg("recommend")
+            .arg("--model-response")
+            .arg(&reply)
+            .args(["--now", g["fixed_now"].as_str().unwrap()])
+            .output()
+            .unwrap());
+        assert_eq!(
+            out,
+            format!("{}\n", case["create"]["ok"].as_str().unwrap()),
+            "case {i}"
+        );
+    }
+    // a reply without a usable object (or one pydantic rejects) fails with exit code 1
+    for bad in ["no json here", "{}", "{\"title\": 5}"] {
+        std::fs::write(&reply, bad).unwrap();
+        let o = bin()
+            .arg("recommend")
+            .arg("--model-response")
+            .arg(&reply)
+            .output()
+            .unwrap();
+        assert_eq!(o.status.code(), Some(1), "{bad}");
+    }
+}
+
+#[test]
 fn eval_rag_reports_metrics_for_the_example_dataset() {
     let ds = Path::new(env!("CARGO_MANIFEST_DIR"))
         .join("examples")
