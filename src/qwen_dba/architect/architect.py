@@ -9,6 +9,7 @@ from ..common.config import get_config
 from ..common.database import get_metrics_db
 from ..common.logger import logger
 from ..common.models import WorkloadSnapshot, EvalResult, Recommendation, RecommendationType, RiskLevel, RecommendationStatus
+from ..eval_harness.harness import MEASURED_EVALUATIONS
 from .model import QwenModel
 from .prompt_builder import PromptBuilder
 from . import store
@@ -46,7 +47,7 @@ class QwenArchitect:
 
     def get_recent_eval_results(self, limit: int = 5) -> List[EvalResult]:
         """Get recent evaluation results from database."""
-        sql = """
+        sql = f"""
             SELECT
                 eval_timestamp,
                 eval_type,
@@ -65,6 +66,7 @@ class QwenArchitect:
                 failed_count,
                 notes
             FROM qwen_dba.eval_results
+            WHERE {MEASURED_EVALUATIONS}
             ORDER BY eval_timestamp DESC
             LIMIT :limit
         """
@@ -78,11 +80,11 @@ class QwenArchitect:
                 eval_type=row[1],
                 environment=row[2],
                 config_version=row[3],
-                overall_score=float(row[4]) if row[4] else None,
+                overall_score=float(row[4]) if row[4] is not None else None,
                 p95_latency_ms=float(row[5]) if row[5] else None,
                 p99_latency_ms=float(row[6]) if row[6] else None,
                 error_rate=float(row[7]) if row[7] else None,
-                rag_mrr=float(row[8]) if row[8] else None,
+                rag_mrr=float(row[8]) if row[8] is not None else None,
                 rag_precision_at_k=float(row[9]) if row[9] else None,
                 rag_recall_at_k=float(row[10]) if row[10] else None,
                 slo_passed=row[11],

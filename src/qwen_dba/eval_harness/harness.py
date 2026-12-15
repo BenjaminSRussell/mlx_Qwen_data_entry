@@ -9,6 +9,17 @@ from ..common.logger import logger
 from ..common.models import EvalResult
 from .evaluators import RAGAccuracyEvaluator, SLOEvaluator, BusinessMetricsEvaluator
 
+# Older installations may already contain rows for runs that measured nothing.
+MEASURED_EVALUATIONS = """
+    COALESCE(metrics ->> 'status', 'completed') = 'completed'
+    AND COALESCE(metrics ->> 'error', '') = ''
+    AND NOT (
+        eval_type = 'business_metrics'
+        AND COALESCE(metrics ->> 'note', '') =
+            'Placeholder implementation - customize for your business metrics'
+    )
+"""
+
 
 class EvalHarness:
     """Main evaluation harness that orchestrates all evaluations."""
@@ -36,6 +47,9 @@ class EvalHarness:
 
         evaluator = RAGAccuracyEvaluator(dataset_path, metric)
         metrics = evaluator.evaluate()
+        if not metrics.get('test_count'):
+            logger.warning("RAG accuracy evaluation skipped: no dataset records")
+            return None
 
         result = EvalResult(
             eval_timestamp=datetime.utcnow(),
@@ -89,8 +103,10 @@ class EvalHarness:
 
         metric_name = biz_config.get('metric', 'search_relevance')
 
-        evaluator = BusinessMetricsEvaluator(metric_name)
+        evaluator = BusinessMetricsEvaluator(metric_name, score_query=biz_config.get('score_query'))
         metrics = evaluator.evaluate()
+        if metrics is None:
+            return None
 
         result = EvalResult(
             eval_timestamp=datetime.utcnow(),
@@ -111,6 +127,9 @@ class EvalHarness:
         Returns:
             True if saved successfully
         """
+        if result.metrics.get('status', 'completed') != 'completed' or result.metrics.get('error'):
+            return False
+
         try:
             sql = """
                 INSERT INTO qwen_dba.eval_results (
@@ -161,7 +180,7 @@ class EvalHarness:
                 'eval_type': result.eval_type,
                 'environment': result.environment,
                 'config_version': result.config_version,
-                'metrics': json.dumps(result.metrics),
+                'metrics': json.dumps({**result.metrics, 'status': 'completed'}),
                 'overall_score': result.overall_score,
                 'p95_latency_ms': result.p95_latency_ms,
                 'p99_latency_ms': result.p99_latency_ms,
@@ -227,7 +246,7 @@ class EvalHarness:
         Returns:
             List of evaluation result dictionaries
         """
-        sql = """
+        sql = f"""
             SELECT
                 eval_timestamp,
                 eval_type,
@@ -238,6 +257,7 @@ class EvalHarness:
                 rag_mrr,
                 slo_passed
             FROM qwen_dba.eval_results
+            WHERE {MEASURED_EVALUATIONS}
             ORDER BY eval_timestamp DESC
             LIMIT :limit
         """
@@ -249,11 +269,11 @@ class EvalHarness:
             results.append({
                 'eval_timestamp': row[0],
                 'eval_type': row[1],
-                'overall_score': float(row[2]) if row[2] else None,
+                'overall_score': float(row[2]) if row[2] is not None else None,
                 'p95_latency_ms': float(row[3]) if row[3] else None,
                 'p99_latency_ms': float(row[4]) if row[4] else None,
                 'error_rate': float(row[5]) if row[5] else None,
-                'rag_mrr': float(row[6]) if row[6] else None,
+                'rag_mrr': float(row[6]) if row[6] is not None else None,
                 'slo_passed': row[7]
             })
 

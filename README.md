@@ -244,6 +244,17 @@ python -m qwen_dba.cli review propose --file examples/review/proposed_query.sql 
 
 The diff is a unified diff of the **prettified** current and proposed SQL, so formatting and comments don't show up as changes. A proposal with no current SQL, such as a new index, shows as all additions.
 
+## Evaluation scores
+
+The evaluation history only records measurements. A missing or empty RAG
+dataset is skipped, while a real zero from a non-empty dataset is preserved.
+The Python harness can optionally run a business metric: enable
+`eval_harness.datasets.business_metrics` and set `score_query` to a single
+PostgreSQL `SELECT` that returns one finite numeric value. It runs on the
+primary connection in a read-only transaction with a five-second statement
+timeout. Without a configured query, the metric is skipped. The Rust
+`eval` command does not run business score queries and skips that metric.
+
 ## Future Phases
 
 Phase 2 will add automated shadow testing and workload replay. Phase 3 will implement closed-loop autonomous optimization with guardrails.

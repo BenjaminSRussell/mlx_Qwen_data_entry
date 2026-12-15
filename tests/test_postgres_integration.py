@@ -118,3 +118,67 @@ def test_status_reports_counts(fresh_schema):
     run_cli(fresh_schema, "profile")
     out = run_cli(fresh_schema, "status")
     assert "Workload Snapshots:" in out
+
+
+def test_eval_writes_real_business_metric_but_not_missing_rag(fresh_schema, tmp_path):
+    config = yaml.safe_load(Path(fresh_schema).read_text())
+    datasets = config["eval_harness"]["datasets"]
+    datasets["rag_accuracy"]["path"] = str(tmp_path / "absent.json")
+    datasets["business_metrics"].update(
+        enabled=True,
+        score_query="SELECT CASE WHEN current_setting('transaction_read_only') = 'on' THEN 0.42 ELSE -1 END",
+    )
+    Path(fresh_schema).write_text(yaml.safe_dump(config))
+
+    run_cli(fresh_schema, "eval")
+    from qwen_dba.common.database import get_metrics_db
+
+    rows = get_metrics_db().execute_raw(
+        "SELECT eval_type, overall_score, metrics ->> 'status' "
+        "FROM qwen_dba.eval_results ORDER BY eval_type"
+    )
+    assert [(kind, float(score) if score is not None else None, status) for kind, score, status in rows] == [
+        ("business_metrics", 0.42, "completed"),
+        ("slo_check", None, "completed"),
+    ]
+
+
+
+def test_history_skips_old_placeholders_and_preserves_a_measured_zero(fresh_schema):
+    from qwen_dba.common.database import get_metrics_db
+    from qwen_dba.eval_harness.harness import EvalHarness
+
+    db = get_metrics_db()
+    rows = [
+        ("business_metrics", 0.85, '{"note": "Placeholder implementation - customize for your business metrics"}'),
+        ("rag_accuracy", 0.0, '{"error": "No dataset available", "mrr": 0.0}'),
+        ("rag_accuracy", 0.0, '{"test_count": 1, "status": "completed"}'),
+        ("business_metrics", 0.85, '{"score": 0.85}'),
+        ("business_metrics", 0.5, '{"status": "skipped"}'),
+    ]
+    for kind, score, metrics in rows:
+        db.execute_raw(
+            "INSERT INTO qwen_dba.eval_results (eval_type, overall_score, metrics) "
+            "VALUES (:kind, :score, CAST(:metrics AS jsonb))",
+            {"kind": kind, "score": score, "metrics": metrics},
+        )
+
+    history = EvalHarness().get_latest_results()
+    assert sorted((row["eval_type"], row["overall_score"]) for row in history) == [
+        ("business_metrics", 0.85),
+        ("rag_accuracy", 0.0),
+    ]
+
+
+@pytest.mark.parametrize("query", ["SELECT true", "SELECT NULL::numeric", "SELECT 1 UNION ALL SELECT 2"])
+def test_a_non_scalar_or_non_numeric_business_query_saves_no_row(fresh_schema, query):
+    config = yaml.safe_load(Path(fresh_schema).read_text())
+    config["eval_harness"]["datasets"]["business_metrics"].update(enabled=True, score_query=query)
+    Path(fresh_schema).write_text(yaml.safe_dump(config))
+    run_cli(fresh_schema, "eval")
+    from qwen_dba.common.database import get_metrics_db
+
+    rows = get_metrics_db().execute_raw(
+        "SELECT eval_type FROM qwen_dba.eval_results WHERE eval_type = 'business_metrics'"
+    )
+    assert rows == []
