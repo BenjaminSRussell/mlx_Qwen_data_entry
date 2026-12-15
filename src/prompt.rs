@@ -122,7 +122,7 @@ impl PromptBuilder {
                 r.eval_timestamp.py_str()
             );
             let nz = |v: Option<f64>| v.filter(|x| *x != 0.0);
-            if let Some(v) = nz(r.overall_score) {
+            if let Some(v) = r.overall_score {
                 s += &format!("- Overall Score: {v:.4}\n");
             }
             if let Some(v) = nz(r.p95_latency_ms) {
@@ -131,7 +131,7 @@ impl PromptBuilder {
             if let Some(v) = nz(r.p99_latency_ms) {
                 s += &format!("- P99 Latency: {v:.2}ms\n");
             }
-            if let Some(v) = nz(r.rag_mrr) {
+            if let Some(v) = r.rag_mrr {
                 s += &format!("- RAG MRR: {v:.4}\n");
             }
             s += &format!(

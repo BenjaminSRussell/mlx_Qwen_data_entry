@@ -126,7 +126,7 @@ Be specific and provide actionable SQL or configuration changes."""
             summary += f"### {result.eval_type}\n"
             summary += f"- Timestamp: {result.eval_timestamp}\n"
 
-            if result.overall_score:
+            if result.overall_score is not None:
                 summary += f"- Overall Score: {result.overall_score:.4f}\n"
 
             if result.p95_latency_ms:
@@ -135,7 +135,7 @@ Be specific and provide actionable SQL or configuration changes."""
             if result.p99_latency_ms:
                 summary += f"- P99 Latency: {result.p99_latency_ms:.2f}ms\n"
 
-            if result.rag_mrr:
+            if result.rag_mrr is not None:
                 summary += f"- RAG MRR: {result.rag_mrr:.4f}\n"
 
             if result.slo_passed is not None:

@@ -1,12 +1,17 @@
 """Different evaluators for various metrics."""
 
 import json
+from decimal import Decimal
+import math
 from pathlib import Path
 from typing import Dict, Any, List, Optional
 from datetime import datetime
 
+from sqlalchemy import text
+
 from ..common.database import get_primary_db, get_metrics_db
 from ..common.logger import logger
+from ..review.sqlcheck import check_sql
 
 
 class BaseEvaluator:
@@ -250,39 +255,57 @@ class SLOEvaluator(BaseEvaluator):
         return result
 
 
+# eval_results.overall_score is NUMERIC(10, 6); PostgreSQL rounds ties away from zero.
+_BUSINESS_SCORE_OVERFLOW = Decimal("9999.9999995")
+
+
 class BusinessMetricsEvaluator(BaseEvaluator):
-    """Evaluates business-specific metrics."""
+    """Evaluate a configured scalar query, never a placeholder."""
 
-    def __init__(self, metric_name: str = "search_relevance", use_db: bool = False):
-        """
-        Initialize business metrics evaluator.
-
-        Args:
-            metric_name: Name of the business metric to track
-            use_db: Whether to initialize database connection (default: False)
-        """
+    def __init__(
+        self, metric_name: str = "search_relevance", use_db: bool = False, *,
+        score_query: Optional[str] = None,
+    ):
         self.metric_name = metric_name
+        self.score_query = score_query
         self.db = get_primary_db() if use_db else None
 
-    def evaluate(self) -> Dict[str, Any]:
-        """
-        Run business metrics evaluation.
+    def evaluate(self) -> Optional[Dict[str, Any]]:
+        query = self.score_query
+        if not isinstance(query, str) or not query.strip():
+            logger.warning("Business metric skipped: no score_query configured")
+            return None
+        check = check_sql(query)
+        if not check.ok or check.statement_types != ["SelectStmt"]:
+            logger.warning("Business metric skipped: score_query must be a single SELECT")
+            return None
 
-        Returns:
-            Dictionary of business metrics
-        """
-        logger.info(f"Running business metrics evaluation: {self.metric_name}")
+        try:
+            db = self.db if self.db is not None else get_primary_db()
+            with db.get_session() as session:
+                session.execute(text("SET TRANSACTION READ ONLY"))
+                session.execute(text("SET LOCAL statement_timeout = '5s'"))
+                result = session.connection().exec_driver_sql(
+                    query, execution_options={"no_parameters": True}
+                )
+                rows = result.fetchmany(2)
+                if len(rows) != 1 or len(rows[0]) != 1:
+                    logger.warning("Business metric skipped: expected one row and one column")
+                    return None
+                value = rows[0][0]
+                if isinstance(value, bool) or not isinstance(value, (int, float, Decimal)):
+                    logger.warning("Business metric skipped: expected a finite number")
+                    return None
+                score = float(value)
+                if not math.isfinite(score):
+                    logger.warning("Business metric skipped: expected a finite number")
+                    return None
+                if Decimal(str(score)).copy_abs() >= _BUSINESS_SCORE_OVERFLOW:
+                    logger.warning("Business metric skipped: score exceeds evaluation history precision")
+                    return None
+        except Exception as error:
+            # Driver exceptions can include SQL text and connection details.
+            logger.warning(f"Business metric skipped: score query failed ({type(error).__name__})")
+            return None
 
-        # This is a placeholder - implement based on your specific business metrics
-        # For example, you might query user satisfaction scores, conversion rates, etc.
-
-        result = {
-            'metric_name': self.metric_name,
-            'score': 0.85,  # Placeholder
-            'sample_size': 1000,  # Placeholder
-            'note': 'Placeholder implementation - customize for your business metrics'
-        }
-
-        logger.info(f"Business metrics evaluation complete: {self.metric_name}={result['score']:.4f}")
-
-        return result
+        return {"metric_name": self.metric_name, "score": score}

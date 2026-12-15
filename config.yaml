@@ -81,8 +81,10 @@ eval_harness:
       metric: "mrr"  # Mean Reciprocal Rank
 
     business_metrics:
-      enabled: true
+      enabled: false
       metric: "search_relevance"
+      # Opt in with a single SELECT returning one finite numeric value.
+      # score_query: "SELECT 0.42"
 
   # SLO thresholds
   slos:

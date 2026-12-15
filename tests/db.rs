@@ -183,6 +183,50 @@ fn empty_workload_slo_check_keeps_the_python_behaviour() {
     assert_eq!(count(&db, "eval_results"), 1);
 }
 
+#[test]
+fn unmeasured_evaluations_do_not_write_scores() {
+    let Some((_g, db)) = fresh() else { return };
+    let temp = tempfile::tempdir().unwrap();
+    let missing = temp.path().join("not-present.json");
+    let empty = temp.path().join("empty.json");
+    std::fs::write(&empty, "[]").unwrap();
+    for dataset in [&missing, &empty] {
+        let results = qwendba::profiler::run_all_evaluations(
+            &db,
+            &qwendba::profiler::HarnessOptions {
+                rag_dataset: Some(dataset),
+                slo: Default::default(),
+                business_metric: Some("search_relevance"),
+            },
+            t("2026-01-01T00:00:00"),
+        )
+        .unwrap();
+        assert_eq!(results.len(), 1);
+        assert_eq!(results[0]["eval_type"], "slo_check");
+    }
+    assert_eq!(count(&db, "eval_results"), 2);
+
+    let measured = temp.path().join("measured.json");
+    std::fs::write(
+        &measured,
+        r#"[{"retrieved":["wrong"],"relevant":["right"]}]"#,
+    )
+    .unwrap();
+    let results = qwendba::profiler::run_all_evaluations(
+        &db,
+        &qwendba::profiler::HarnessOptions {
+            rag_dataset: Some(&measured),
+            slo: Default::default(),
+            business_metric: None,
+        },
+        t("2026-01-01T00:00:00"),
+    )
+    .unwrap();
+    assert_eq!(results[0]["overall_score"], 0.0);
+    assert_eq!(results[0]["metrics"]["status"], "completed");
+    assert_eq!(count(&db, "eval_results"), 4);
+}
+
 fn queue(db: Db, review_mode: bool) -> ReviewQueue {
     let url = url().unwrap();
     ReviewQueue {

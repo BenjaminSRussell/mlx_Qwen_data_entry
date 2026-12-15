@@ -134,17 +134,24 @@ pub struct HarnessOptions<'a> {
 pub fn run_all_evaluations(metrics_db: &Db, o: &HarnessOptions, now: Ts) -> Result<Vec<Value>> {
     let mut results = Vec::new();
     if let Some(path) = o.rag_dataset {
-        let m = evaluate_rag(&load_dataset(path)?);
-        let r = json!({
-            "eval_timestamp": now.iso(), "eval_type": "rag_accuracy", "metrics": m, "rag_mrr": m.get("mrr"),
-            "rag_precision_at_k": m.get("precision_at_10"), "rag_recall_at_k": m.get("recall_at_10"),
-            "test_count": m.get("test_count"), "overall_score": m.get("mrr"), "slo_passed": false,
-        });
-        store::save_eval_result(metrics_db, &r);
-        results.push(r);
+        let dataset = load_dataset(path)?;
+        if dataset.is_empty() {
+            eprintln!("RAG accuracy evaluation skipped: no dataset records");
+        } else {
+            let mut m = evaluate_rag(&dataset);
+            m["status"] = json!("completed");
+            let r = json!({
+                "eval_timestamp": now.iso(), "eval_type": "rag_accuracy", "metrics": m, "rag_mrr": m.get("mrr"),
+                "rag_precision_at_k": m.get("precision_at_10"), "rag_recall_at_k": m.get("recall_at_10"),
+                "test_count": m.get("test_count"), "overall_score": m.get("mrr"), "slo_passed": false,
+            });
+            store::save_eval_result(metrics_db, &r);
+            results.push(r);
+        }
     }
     let sm = store::recent_workload_metrics(metrics_db)?;
-    let m = evaluate_slo(sm.as_ref(), &o.slo);
+    let mut m = evaluate_slo(sm.as_ref(), &o.slo);
+    m["status"] = json!("completed");
     let r = json!({
         "eval_timestamp": now.iso(), "eval_type": "slo_check", "metrics": m, "p95_latency_ms": m.get("p95_latency_ms"),
         "p99_latency_ms": m.get("p99_latency_ms"), "error_rate": m.get("error_rate"),
@@ -153,12 +160,10 @@ pub fn run_all_evaluations(metrics_db: &Db, o: &HarnessOptions, now: Ts) -> Resu
     });
     store::save_eval_result(metrics_db, &r);
     results.push(r);
-    if let Some(name) = o.business_metric {
-        // placeholder metric, exactly as the Python evaluator
-        let m = json!({"metric_name": name, "score": 0.85, "sample_size": 1000, "note": "Placeholder implementation - customize for your business metrics"});
-        let r = json!({"eval_timestamp": now.iso(), "eval_type": "business_metrics", "metrics": m, "overall_score": 0.85, "slo_passed": false});
-        store::save_eval_result(metrics_db, &r);
-        results.push(r);
+    if o.business_metric.is_some() {
+        eprintln!(
+            "Business metric skipped: configure score_query in the Python evaluation harness"
+        );
     }
     Ok(results)
 }
