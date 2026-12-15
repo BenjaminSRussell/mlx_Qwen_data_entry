@@ -255,6 +255,10 @@ class SLOEvaluator(BaseEvaluator):
         return result
 
 
+# eval_results.overall_score is NUMERIC(10, 6); PostgreSQL rounds ties away from zero.
+_BUSINESS_SCORE_OVERFLOW = Decimal("9999.9999995")
+
+
 class BusinessMetricsEvaluator(BaseEvaluator):
     """Evaluate a configured scalar query, never a placeholder."""
 
@@ -281,7 +285,9 @@ class BusinessMetricsEvaluator(BaseEvaluator):
             with db.get_session() as session:
                 session.execute(text("SET TRANSACTION READ ONLY"))
                 session.execute(text("SET LOCAL statement_timeout = '5s'"))
-                result = session.connection().exec_driver_sql(query)
+                result = session.connection().exec_driver_sql(
+                    query, execution_options={"no_parameters": True}
+                )
                 rows = result.fetchmany(2)
                 if len(rows) != 1 or len(rows[0]) != 1:
                     logger.warning("Business metric skipped: expected one row and one column")
@@ -293,6 +299,9 @@ class BusinessMetricsEvaluator(BaseEvaluator):
                 score = float(value)
                 if not math.isfinite(score):
                     logger.warning("Business metric skipped: expected a finite number")
+                    return None
+                if Decimal(str(score)).copy_abs() >= _BUSINESS_SCORE_OVERFLOW:
+                    logger.warning("Business metric skipped: score exceeds evaluation history precision")
                     return None
         except Exception as error:
             # Driver exceptions can include SQL text and connection details.
